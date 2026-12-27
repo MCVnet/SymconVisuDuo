@@ -4,7 +4,7 @@ Für macOS und Android-Tablets kombiniert SymconVisuDuo drei bestehende Visualis
 
 ## Android-Tablet ab Android 8
 
-[**APK herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.0/SymconVisuDuo-Tablet-1.0.apk) · [Anleitung mit Screenshots](android/README.md)
+[**APK 1.1 herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.1/SymconVisuDuo-Tablet-1.1.apk) · [Anleitung mit Screenshots](android/README.md)
 
 Die App startet im Vollbild. Über die verschiebbare Menütaste ☰ lassen sich Tabs, geteilte Ansicht und Einstellungen öffnen.
 

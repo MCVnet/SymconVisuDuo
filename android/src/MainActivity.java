@@ -214,45 +214,149 @@ public class MainActivity extends Activity {
         t.setText(get(key));
         return t;
     }
+    String value(EditText field) { return field.getText().toString().trim(); }
+    void browse(int tab,String target,Button button,EditText id,TextView selection) {
+        if(target.isEmpty()) { toast("Bitte zuerst den Server eintragen."); return; }
+        button.setEnabled(false); button.setText("Lädt …");
+        new Thread(()->{
+            java.util.List<String> entries;
+            try { entries=Catalog.fetch(target,tab); }
+            catch(Exception e) { entries=null; }
+            final java.util.List<String> rows=entries;
+            runOnUiThread(()->{
+                if(!button.isAttachedToWindow()||isFinishing())return;
+                button.setEnabled(true); button.setText("Liste laden");
+                if(rows==null) { toast("Abruf fehlgeschlagen. Server, Zugriff und Zertifikat prüfen."); return; }
+                if(rows.isEmpty()) { toast("Keine Visualisierungen gefunden."); return; }
+                LinearLayout box=column();
+                EditText search=new EditText(this);
+                search.setHint("Name oder ID suchen"); search.setSingleLine();
+                box.addView(search,MATCH_PARENT,WRAP_CONTENT);
+                ListView list=new ListView(this);
+                ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,
+                    new java.util.ArrayList<>(rows));
+                list.setAdapter(adapter);
+                box.addView(list,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+                AlertDialog dialog=new AlertDialog.Builder(this).setTitle(NAMES[tab]).setView(box)
+                    .setNegativeButton("Abbrechen",null).show();
+                search.addTextChangedListener(new Change(){
+                    public void afterTextChanged(android.text.Editable e) {
+                        String q=e.toString().trim().toLowerCase(java.util.Locale.ROOT);
+                        adapter.clear();
+                        for(String row:rows) if(row.toLowerCase(java.util.Locale.ROOT).contains(q)) adapter.add(row);
+                    }
+                });
+                list.setOnItemClickListener((parent,v,pos,key)->{
+                    String row=adapter.getItem(pos);
+                    id.setText(row.substring(row.lastIndexOf(' ')+1));
+                    selection.setText(row); dialog.dismiss();
+                });
+            });
+        }).start();
+    }
+    abstract static class Change implements android.text.TextWatcher {
+        public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+        public void onTextChanged(CharSequence s,int start,int before,int count){}
+    }
     void settings() {
-        ScrollView scroll=new ScrollView(this);
         LinearLayout form=column();
-        form.setGravity(Gravity.START);
-        form.setPadding(dp(18),0,dp(18),dp(10));
-        scroll.addView(form);
-        form.addView(label("Gemeinsamer Server · ohne Protokoll gilt HTTP mit Port 3777",15));
+        form.setPadding(dp(16),0,dp(16),dp(8));
+        form.addView(label("Gemeinsamer Server · ohne Protokoll gilt HTTP mit Port 3777",14));
         EditText shared=field("shared","192.168.1.10 oder https://mein-server.de",false);
         form.addView(shared,MATCH_PARENT,WRAP_CONTENT);
-        EditText[] url=new EditText[3], id=new EditText[3];
+        RadioGroup tabs=new RadioGroup(this);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        form.addView(tabs,MATCH_PARENT,WRAP_CONTENT);
+        EditText[] url=new EditText[3],id=new EditText[3],pass=new EditText[3];
+        TextView[] selection=new TextView[3];
+        CheckBox[] clear=new CheckBox[3];
+        Spinner[] resolution=new Spinner[3];
+        LinearLayout[] section=new LinearLayout[3];
         for(int i=0;i<3;i++) {
-            form.addView(label(NAMES[i]+"   ·   "+Address.PATH[i],15));
+            final int n=i;
+            RadioButton radio=new RadioButton(this);
+            radio.setId(i+1); radio.setText(NAMES[i]); tabs.addView(radio);
+            LinearLayout panel=section[i]=column();
+            form.addView(panel,MATCH_PARENT,WRAP_CONTENT);
+            panel.addView(url[i]=field("url"+i,"Eigene Adresse (optional) · "+Address.PATH[i],false),MATCH_PARENT,WRAP_CONTENT);
             LinearLayout row=new LinearLayout(this);
-            row.addView(url[i]=field("url"+i,"Eigene Adresse (optional)",false),
-                new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
-            row.addView(id[i]=field("id"+i,"ID (optional)",true),dp(120),WRAP_CONTENT);
-            form.addView(row,MATCH_PARENT,WRAP_CONTENT);
+            row.addView(id[i]=field("id"+i,"ID (optional)",true),new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
+            Button load=button("Liste laden",true,()->{});
+            row.addView(load);
+            panel.addView(row,MATCH_PARENT,WRAP_CONTENT);
+            panel.addView(selection[i]=label(get("name"+i),15));
+            load.setOnClickListener(v->{
+                try { browse(n,Address.target(value(shared),value(url[n]),"",n),load,id[n],selection[n]); }
+                catch(IllegalArgumentException ex) { toast("Serveradresse prüfen."); }
+            });
+            EditText p=pass[i]=new EditText(this);
+            p.setSingleLine(); p.setTextSize(16);
+            p.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            p.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+            p.setSaveEnabled(false);
+            p.setHint(get("secret"+i).isEmpty()?"Visu-Passwort (optional)":"Passwort gespeichert · zum Ändern eingeben");
+            panel.addView(p,MATCH_PARENT,WRAP_CONTENT);
+            clear[i]=new CheckBox(this);
+            clear[i].setText("Gespeichertes Passwort löschen");
+            clear[i].setVisibility(get("secret"+i).isEmpty()?View.GONE:View.VISIBLE);
+            panel.addView(clear[i]);
+            Change changed=new Change(){
+                public void afterTextChanged(android.text.Editable e) {
+                    selection[n].setText("");
+                    p.setText("");
+                    p.setHint("Neues Ziel · Passwort bei Bedarf eingeben");
+                }
+            };
+            id[i].addTextChangedListener(changed); url[i].addTextChangedListener(changed);
+            shared.addTextChangedListener(new Change(){
+                public void afterTextChanged(android.text.Editable e) {
+                    if(value(url[n]).isEmpty()) changed.afterTextChanged(e);
+                }
+            });
+            if(i!=0) {
+                panel.addView(label("Auflösung der Visualisierung",15));
+                Spinner spinner=resolution[i]=new Spinner(this);
+                spinner.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,Viewport.OPTIONS));
+                spinner.setSelection(prefs.getInt("mode"+i,0));
+                panel.addView(spinner,MATCH_PARENT,dp(50));
+            }
         }
-        form.addView(label("Die Anmeldung erfolgt direkt in der jeweiligen Visualisierung.",14));
-        AlertDialog d=new AlertDialog.Builder(this).setTitle("Server einrichten").setView(scroll)
+        tabs.setOnCheckedChangeListener((group,checked)->{
+            for(int i=0;i<3;i++) section[i].setVisibility(i+1==checked?View.VISIBLE:View.GONE);
+        });
+        tabs.check(first+1);
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(form);
+        AlertDialog d=new AlertDialog.Builder(this).setTitle("Server und Visualisierungen").setView(scroll)
             .setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
-            String base=shared.getText().toString().trim();
+            String base=value(shared);
             SharedPreferences.Editor edit=prefs.edit().putString("shared",base);
-            String[] targets=new String[3];
+            boolean[] reload=new boolean[3];
             boolean any=false;
             try {
                 Address.target(base,"","",0);
                 for(int i=0;i<3;i++) {
-                    String own=url[i].getText().toString().trim(), number=id[i].getText().toString().trim();
-                    targets[i]=Address.target(base,own,number,i);
-                    any|=!targets[i].isEmpty();
-                    edit.putString("url"+i,own).putString("id"+i,number).putString("target"+i,targets[i]);
+                    String own=value(url[i]),number=value(id[i]);
+                    String target=Address.target(base,own,number,i);
+                    boolean changed=!target.equals(get("target"+i));
+                    any|=!target.isEmpty();
+                    int mode=i==0?0:resolution[i].getSelectedItemPosition();
+                    String password=pass[i].getText().toString();
+                    if(!password.isEmpty() && (target.isEmpty()||clear[i].isChecked())) {
+                        tabs.check(i+1); toast("Server angeben und Passwortlöschung abwählen."); return;
+                    }
+                    if(clear[i].isChecked()||changed) edit.remove("secret"+i);
+                    if(!password.isEmpty()) edit.putString("secret"+i,Vault.seal(i+"|"+target,password));
+                    reload[i]=changed||!password.isEmpty()||clear[i].isChecked()||mode!=prefs.getInt("mode"+i,0);
+                    edit.putString("url"+i,own).putString("id"+i,number).putString("target"+i,target)
+                        .putInt("mode"+i,mode).putString("name"+i,selection[i].getText().toString());
                 }
             } catch(IllegalArgumentException ex) {
-                toast("Adresse und ID prüfen. Pfade nur bei eigener Adresse, ohne Passwort, ? oder #."); return;
-            }
+                toast("Adresse und ID prüfen. Eigene Adresse ohne Passwort, ? oder #."); return;
+            } catch(Exception ex) { toast("Android Keystore konnte das Passwort nicht speichern."); return; }
             if(!any) { toast("Bitte einen Server eintragen."); return; }
-            for(int i=0;i<3;i++) if(pages[i]!=null && !targets[i].equals(get("target"+i))) {
+            for(int i=0;i<3;i++) if(pages[i]!=null && reload[i]) {
                 pages[i].dispose(); pages[i]=null;
             }
             edit.putBoolean("configured",true).apply();
@@ -276,8 +380,9 @@ public class MainActivity extends Activity {
             s.setDomStorageEnabled(true);
             s.setAllowFileAccess(false);
             s.setAllowContentAccess(false);
-            s.setUseWideViewPort(true);
-            s.setLoadWithOverviewMode(true);
+            int mode=prefs.getInt("mode"+i,0);
+            s.setUseWideViewPort(mode==0);
+            s.setLoadWithOverviewMode(mode==0);
             s.setSupportZoom(true);
             s.setBuiltInZoomControls(true);
             s.setDisplayZoomControls(false);
@@ -287,6 +392,12 @@ public class MainActivity extends Activity {
                 @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r) {
                     String scheme=r.getUrl().getScheme();
                     return !"http".equals(scheme) && !"https".equals(scheme);
+                }
+                @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r) {
+                    android.net.Uri u=r.getUrl();
+                    if(u.isHierarchical() && (index==0||index==2) && u.getQueryParameter(index==0?"Pwd64":"password")!=null)
+                        return new WebResourceResponse("text/plain","utf-8",new java.io.ByteArrayInputStream(new byte[0]));
+                    return null;
                 }
                 @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e) {
                     if(w==web && r.isForMainFrame()) {
@@ -310,13 +421,28 @@ public class MainActivity extends Activity {
                 }
                 @Override public void onPageFinished(WebView w,String url) {
                     if(w==web && getChildCount()==1) delay=3000;
+                    // Classic WebFront can start with a zero-height root on direct ID links.
+                    if(index==2 && w==web) w.evaluateJavascript(
+                        "(()=>{let tries=0;const timer=setInterval(()=>{"+
+                        "const root=document.querySelector('.ipsWebFront');"+
+                        "if(root&&root.offsetWidth&&root.offsetHeight===0){"+
+                        "const fit=()=>root.style.setProperty('height',innerHeight+'px','important');"+
+                        "fit();window.addEventListener('resize',fit);window.dispatchEvent(new Event('resize'));clearInterval(timer)}"+
+                        "if(++tries>60)clearInterval(timer)},250)})()",null);
                 }
                 @Override public boolean onRenderProcessGone(WebView w,RenderProcessGoneDetail detail) {
                     if(web==w) { dispose(); message("Webansicht beendet",false); }
                     return true;
                 }
             });
-            addView(web);
+            addView(new Viewport(MainActivity.this,web,mode));
+            String secret=get("secret"+i);
+            if(!secret.isEmpty()) {
+                try {
+                    if(!Login.install(web,i,target,Vault.open(i+"|"+target,secret)))
+                        toast("Automatische Anmeldung benötigt ein aktuelles Android System WebView.");
+                } catch(Exception e) { toast("Anmeldung fehlgeschlagen. Passwort neu speichern."); }
+            }
             load();
         }
         void load() {
@@ -345,7 +471,7 @@ public class MainActivity extends Activity {
         void dispose() {
             timer.removeCallbacks(retry);
             removeAllViews();
-            if(web!=null) { WebView old=web; web=null; old.destroy(); }
+            if(web!=null) { WebView old=web; web=null; if(old.getParent()!=null) ((ViewGroup)old.getParent()).removeView(old); old.destroy(); }
         }
     }
     @Override public void onBackPressed() {
