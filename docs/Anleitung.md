@@ -4,8 +4,8 @@ Alle Bilder zeigen die öffentliche Demo von Symcon (`demo.symcon.de`).
 
 ## 1. Installieren
 
-1. App mit `./build.sh --dmg` bauen, `dist/SymconVisuDuo-1.0.dmg` öffnen und die App auf den Ordner **Programme** ziehen.
-2. App öffnen. Sie ist nicht von Apple geprüft (notarisiert). Blockiert macOS auf einem anderen Mac den ersten Start: **Systemeinstellungen › Datenschutz & Sicherheit**, dort bei SymconVisuDuo auf **Dennoch öffnen** klicken.
+1. `SymconVisuDuo-1.0.dmg` [herunterladen](https://github.com/MCVnet/SymconVisuDuo/releases/latest) (Macs mit Apple-Chip), öffnen und die App auf den Ordner **Programme** ziehen.
+2. App öffnen. Sie ist nicht von Apple geprüft (notarisiert). Blockiert macOS den ersten Start: **Systemeinstellungen › Datenschutz & Sicherheit**, dort bei SymconVisuDuo auf **Dennoch öffnen** klicken.
 3. Fragt macOS nach dem Zugriff auf das **lokale Netzwerk**, erlauben. Sonst findet die App den Server nicht.
 
 Beim ersten Start fehlt noch die Serveradresse. **Server einrichten** öffnet die Einstellungen.

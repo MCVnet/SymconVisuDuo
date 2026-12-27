@@ -6,13 +6,14 @@ Eine Mac-App für drei bestehende Visualisierungen: **IPSView**, **Symcon Kachel
 
 Version 1.0, für macOS 15 oder neuer. Ein privates Projekt ohne Verbindung zu Symcon oder IPSView. Die App enthält keine Dateien dieser Hersteller, sie zeigt nur die Oberflächen deines eigenen Servers.
 
+- **[Download](https://github.com/MCVnet/SymconVisuDuo/releases/latest)** (Macs mit Apple-Chip)
 - **[Anleitung mit Bildern](docs/Anleitung.md)**
 - Technische Prüfung und Einschränkungen: [docs/Technik.md](docs/Technik.md)
 - Testprotokoll: [docs/Tests.md](docs/Tests.md)
 
 ## Einrichtung
 
-1. Die App bauen (siehe [Selbst bauen](#selbst-bauen)), dann `dist/SymconVisuDuo.app` in den Ordner „Programme“ ziehen und öffnen.
+1. `SymconVisuDuo-1.0.dmg` [herunterladen](https://github.com/MCVnet/SymconVisuDuo/releases/latest), öffnen und die App auf „Programme“ ziehen. Blockiert macOS den ersten Start: Systemeinstellungen › Datenschutz & Sicherheit › „Dennoch öffnen“. Für Macs mit Intel-Chip die App [selbst bauen](#selbst-bauen) (nicht getestet).
 2. Fragt macOS nach dem Zugriff auf das **lokale Netzwerk**, erlauben. Sonst findet die App den Server nicht.
 3. **Einstellungen** öffnen (⌘,) und unter **Server** die Adresse eintragen, zum Beispiel `192.168.1.10`. Ohne weitere Angabe gelten `http` und Port 3777.
 4. Bei „Erreichbarkeit“ alle drei Zeilen prüfen.
@@ -77,3 +78,7 @@ Das Skript signiert mit einem vorhandenen Apple-Zertifikat, sonst ad hoc. Auf an
 - `Sources/VisuKit`: Adressen, Layout, Anmeldung, Symcon-Listen, Fehlertexte (ohne Oberfläche, mit Tests)
 - `Sources/SymconVisuDuo`: Oberfläche, Web-Ansichten, Schlüsselbund, Überwachung
 - `TestDriver.swift`: Testhilfe, nur in Debug-Builds enthalten
+
+## Lizenz
+
+[MIT](LICENSE). Die Screenshots zeigen die öffentliche Demo von Symcon, Rechte an deren Inhalten liegen bei den jeweiligen Inhabern.
