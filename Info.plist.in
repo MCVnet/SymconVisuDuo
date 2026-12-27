@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>de.mcvnet.symconvisuduo</string>
+<key>CFBundleName</key><string>SymconVisuDuo</string>
+<key>CFBundleDisplayName</key><string>SymconVisuDuo</string>
+<key>CFBundleExecutable</key><string>SymconVisuDuo</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>__BUILD__</string>
+<key>CFBundleDevelopmentRegion</key><string>de</string>
+<key>CFBundleLocalizations</key><array><string>de</string></array>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSLocalNetworkUsageDescription</key><string>SymconVisuDuo verbindet sich mit deinem Symcon-Server im lokalen Netzwerk.</string>
+<key>NSMicrophoneUsageDescription</key><string>Wird nur benötigt, wenn deine Visualisierung eine Sprechfunktion nutzt.</string>
+<key>NSCameraUsageDescription</key><string>Wird nur benötigt, wenn deine Visualisierung die Kamera nutzt.</string>
+<key>NSAppTransportSecurity</key><dict>
+<key>NSAllowsArbitraryLoads</key><true/>
+</dict>
+</dict></plist>

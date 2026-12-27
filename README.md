@@ -1,0 +1,79 @@
+# SymconVisuDuo
+
+Eine Mac-App für drei bestehende Visualisierungen: **IPSView**, **Symcon Kacheln** und das klassische **WebFront**. Umschalten per Tab oder mehrere nebeneinander.
+
+![SymconVisuDuo mit IPSView und Symcon Kacheln nebeneinander](docs/bilder/geteilt.png)
+
+Version 1.0, für macOS 15 oder neuer. Ein privates Projekt ohne Verbindung zu Symcon oder IPSView. Die App enthält keine Dateien dieser Hersteller, sie zeigt nur die Oberflächen deines eigenen Servers.
+
+- **[Anleitung mit Bildern](docs/Anleitung.md)**
+- Technische Prüfung und Einschränkungen: [docs/Technik.md](docs/Technik.md)
+- Testprotokoll: [docs/Tests.md](docs/Tests.md)
+
+## Einrichtung
+
+1. Die App bauen (siehe [Selbst bauen](#selbst-bauen)), dann `dist/SymconVisuDuo.app` in den Ordner „Programme“ ziehen und öffnen.
+2. Fragt macOS nach dem Zugriff auf das **lokale Netzwerk**, erlauben. Sonst findet die App den Server nicht.
+3. **Einstellungen** öffnen (⌘,) und unter **Server** die Adresse eintragen, zum Beispiel `192.168.1.10`. Ohne weitere Angabe gelten `http` und Port 3777.
+4. Bei „Erreichbarkeit“ alle drei Zeilen prüfen.
+5. In den Tabs **IPSView**, **Symcon Kacheln** und **WebFront** jeweils:
+   - „Liste laden“ drücken und die View oder Visualisierung auswählen,
+   - falls nötig das Passwort eintragen.
+
+Ist eine Visualisierung gewählt, meldet sich die App selbst an. Änderungen gelten sofort.
+
+### Voraussetzungen auf dem Symcon-Server
+
+| Bereich | Voraussetzung |
+| --- | --- |
+| IPSView | IPSView **Professional** und eine Instanz des Moduls **IPSViewConnect** (Module Store). Das Passwort der View wird in dieser Instanz festgelegt. |
+| Symcon Kacheln | Symcon ab 7.0 |
+| WebFront | Klassisches WebFront unter `/legacy/`. Auf älteren Symcon-Versionen in den Einstellungen als Pfad `/` eintragen. |
+
+## Bedienung
+
+| Aktion | Kurzbefehl |
+| --- | --- |
+| IPSView, Kacheln, WebFront anzeigen | ⌘1, ⌘2, ⌘3 |
+| Geteilte Ansicht ein/aus | ⌘D |
+| Bereich in der Teilung ein-/ausblenden | ⌥⌘1, ⌥⌘2, ⌥⌘3 |
+| Größer, kleiner, Originalgröße | ⌘+, ⌘-, ⌘0 |
+| Neu verbinden (aktiver Bereich, alle sichtbaren) | ⌘R, ⇧⌘R |
+| Vollbild | ⌃⌘F |
+| IPSView-App öffnen | ⇧⌘I |
+
+- **Teilung:** Der Pfeil neben dem Teilungssymbol bietet fertige Kombinationen und die Anordnung übereinander. Die Trennlinie lässt sich ziehen, ein Doppelklick teilt gleichmäßig.
+- **Tausch:** Der Name im Kopf eines Bereichs ist ein Menü, mit dem du dort eine andere Visualisierung zeigst.
+
+## Wenn etwas nicht klappt
+
+| Meldung | Lösung |
+| --- | --- |
+| Keine Netzwerkverbindung | Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk: SymconVisuDuo erlauben |
+| IPSView WebClient nicht gefunden | Modul IPSViewConnect auf dem Symcon-Server installieren |
+| „Password Validation Error!“ in IPSView | Passwort der View in der Instanz IPSViewConnect und in den Einstellungen vergleichen |
+| Kacheln bleiben beim Symcon-Logo stehen | Die gewählte ID gehört nicht zu einer Kachel-Visualisierung. „Liste laden“ und neu wählen |
+| Webseite innerhalb einer IPSView-View (WebView) zeigt eine Anmeldung | Einmal direkt in der Fläche anmelden |
+| Zertifikat nicht vertrauenswürdig | Beim eigenen Server „Zertifikat vertrauen“ drücken. Widerrufen unter Einstellungen › Server |
+| Die Seite stürzt wiederholt ab | Prüfen, ob sie im Browser funktioniert, dann „Erneut verbinden“ |
+| Falsche Anmeldung bleibt gespeichert | Einstellungen › jeweiliger Tab › „Anmeldung und Seitendaten“ zurücksetzen |
+
+## Selbst bauen
+
+Die Command Line Tools genügen (`xcode-select --install`), Xcode ist nicht nötig.
+
+```bash
+./build.sh             # baut dist/SymconVisuDuo.app
+./build.sh --dmg       # zusätzlich dist/SymconVisuDuo-1.0.dmg erstellen
+./build.sh --install   # zusätzlich nach /Applications kopieren
+./build.sh --test      # Unit-Tests
+swift tools/make_icon.swift   # Icon neu zeichnen
+```
+
+Das Skript signiert mit einem vorhandenen Apple-Zertifikat, sonst ad hoc. Auf anderen Macs startet eine nicht notarisierte App erst nach der Freigabe unter Systemeinstellungen › Datenschutz & Sicherheit.
+
+## Aufbau
+
+- `Sources/VisuKit`: Adressen, Layout, Anmeldung, Symcon-Listen, Fehlertexte (ohne Oberfläche, mit Tests)
+- `Sources/SymconVisuDuo`: Oberfläche, Web-Ansichten, Schlüsselbund, Überwachung
+- `TestDriver.swift`: Testhilfe, nur in Debug-Builds enthalten
