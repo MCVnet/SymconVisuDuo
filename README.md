@@ -1,6 +1,20 @@
 # SymconVisuDuo
 
-Für macOS und Android-Tablets kombiniert SymconVisuDuo drei bestehende Visualisierungen. **IPSView**, **Symcon Kacheln** und das klassische **WebFront**. Auf beiden Plattformen wechselst du per Tab. Auf dem Mac sind auch mehrere Ansichten nebeneinander möglich.
+Mit SymconVisuDuo wechselst du zwischen **IPSView**, **Symcon Kacheln** und dem klassischen **WebFront**. Deine bestehenden Visualisierungen bleiben auf deinem Symcon-Server. Du kannst sie direkt weiterverwenden.
+
+[iPhone](#iphone) · [Android-Tablet](#android-tablet-ab-android-8) · [macOS](#macos)
+
+## iPhone
+
+**Demnächst im App Store** · Für iPhone ab iOS 17
+
+Vom Grundriss in IPSView zur Energieübersicht in den Kacheln wechselst du mit einem Wisch und einem Tipp. Wische knapp unter dem oberen Bildschirmrand nach unten und wähle den gewünschten Tab. Nach fünf Sekunden blendet sich die Leiste automatisch aus.
+
+| IPSView mit Menü | Symcon Kacheln | WebFront |
+|:---:|:---:|:---:|
+| [![Grundriss mit eingeblendeter Tab-Leiste](ios/Bilder/Menue.png)](ios/Bilder/Menue.png) | [![Symcon Kacheln auf dem iPhone](ios/Bilder/Kacheln.png)](ios/Bilder/Kacheln.png) | [![Klassisches WebFront auf dem iPhone](ios/Bilder/WebFront.png)](ios/Bilder/WebFront.png) |
+
+[**Mehr Screenshots und Anleitung für das iPhone**](ios/README.md)
 
 ## Android-Tablet ab Android 8
 
