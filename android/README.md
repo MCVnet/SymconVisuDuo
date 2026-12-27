@@ -1,10 +1,10 @@
 # SymconVisuDuo für Android-Tablets
 
-[**Version 1.3 herunterladen (APK)**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.3/SymconVisuDuo-Tablet-1.3.apk) · [Zur Mac-Version](../README.md)
+[**Version 1.4 herunterladen (APK)**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.4/SymconVisuDuo-Tablet-1.4.apk) · [Zur Mac-Version](../README.md)
 
 ## Installation
 
-1. Die Datei `SymconVisuDuo-Tablet-1.3.apk` auf das Tablet mit Android 8 oder neuer kopieren und in der Dateien-App öffnen.
+1. Die Datei `SymconVisuDuo-Tablet-1.4.apk` auf das Tablet mit Android 8 oder neuer kopieren und in der Dateien-App öffnen.
 2. Falls Android nachfragt, der Dateien-App die Installation aus dieser Quelle erlauben. Nach der Installation kann die Freigabe wieder ausgeschaltet werden.
 3. SymconVisuDuo starten. Beim Kaltstart erscheint für etwa 1,4 Sekunden das App-Symbol mit dem Copyright.
 
@@ -22,7 +22,7 @@ Für IPSView muss IPSViewConnect am Server eingerichtet sein. Knapp unter dem ob
 
 Nach der Auswahl das **Visu-Passwort** eingeben und **Speichern** antippen. Die App verschlüsselt das Passwort mit einem Schlüssel aus dem Android Keystore. Ein leeres Feld behält das gespeicherte Passwort für dasselbe Ziel. Beim Wechsel von Server, Pfad oder ID wird es entfernt. Zum Löschen den Haken setzen und speichern. Bereits bestehende Web-Sitzungen bleiben davon unberührt. Für die automatische Anmeldung Android System WebView aktuell halten. Eine vorgeschaltete HTTP-Anmeldung erfolgt weiterhin separat.
 
-Für **Symcon Kacheln** und **WebFront** lässt sich die virtuelle Auflösung unabhängig einstellen. Automatisch nutzt den verfügbaren Platz. HD, Full HD, QHD und UHD (3840 × 2160) geben die Breite vor. Die Höhe folgt dem Bildschirmformat, sodass die App die verfügbare Fläche ohne blaue Balken nutzt. Je höher die Auflösung, desto kleiner erscheinen die Bedienelemente. Die physische Bildschirmauflösung bleibt gleich.
+Für **Symcon Kacheln** und **WebFront** lässt sich die virtuelle Auflösung unabhängig einstellen. Automatisch nutzt den verfügbaren Platz. HD, Full HD, QHD und UHD (3840 × 2160) geben die Breite vor. Die Höhe folgt dem Bildschirmformat, sodass die App die verfügbare Fläche ohne blaue Balken nutzt. Je höher die Auflösung, desto kleiner erscheinen die Bedienelemente. Die physische Bildschirmauflösung bleibt gleich. Ab 1.4 skaliert der Browser die Inhalte direkt, damit bei hoher Pixeldichte keine Bereiche abgeschnitten werden. Für feste Breiten ist ein aktuelles Android System WebView erforderlich.
 
 ![Auflösung auswählen](docs/Aufloesung.png)
 
@@ -38,4 +38,4 @@ Ab Version 1.2 belegt jede Visualisierung die gesamte verfügbare Fläche. Beim 
 
 Mit JDK 17, Android SDK Platform 35 und Build Tools 35.0.0 die Variablen JAVA_HOME und ANDROID_HOME setzen und im Projektordner `./android/build.sh` ausführen. Die APK liegt danach in dist. Den privaten Signaturschlüssel samt Passwort in `~/.symconvisuduo` für künftige Updates sicher aufbewahren. Bei einem neuen Schlüssel ist keine Aktualisierung über die vorhandene Installation möglich.
 
-Android 15 im Tablet-Emulator. Listen aller drei Bereiche, Direktstart der Kacheln und WebFront sowie die IPSView-Passwortabfrage wurden mit der öffentlichen Demo geprüft. Das Update von 1.1 auf 1.2 wurde mit zuvor aktiver Teilung getestet. Unter 1.3 wurden die Wischgeste, das automatische Ausblenden und das Öffnen der Einstellungen geprüft. Die Anmeldung am eigenen Server, Gerätesteuerung und eingebettete Portale bleiben vor Ort zu testen.
+Android 15 im Tablet-Emulator. Listen aller drei Bereiche, Direktstart der Kacheln und WebFront sowie die IPSView-Passwortabfrage wurden mit der öffentlichen Demo geprüft. Das Update von 1.1 auf 1.2 wurde mit zuvor aktiver Teilung getestet. Unter 1.3 wurden die Wischgeste, das automatische Ausblenden und das Öffnen der Einstellungen geprüft. Unter 1.4 wurden die Kacheln in UHD bei 280 und 320 dpi sowie Touchbedienung und WebFront geprüft. Die Anmeldung am eigenen Server, Gerätesteuerung und eingebettete Portale bleiben vor Ort zu testen.

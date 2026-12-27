@@ -1,39 +1,34 @@
 package de.mcvnet.symconvisuduo;
 
-import android.content.Context;
-import android.view.*;
 import android.webkit.WebView;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+import java.net.URI;
+import java.util.Collections;
 
-// WebView measures in physical pixels. Keep the requested CSS dimensions
-// independent of display density and scale both drawing and touch together.
-final class Viewport extends ViewGroup {
+final class Viewport {
     static final String[] OPTIONS={"Automatisch","HD · 1280 px breit","Full HD · 1920 px breit",
         "QHD · 2560 px breit","UHD · 3840 px breit"};
     static final int[] WIDTH={0,1280,1920,2560,3840};
-    final WebView web;
-    final int mode;
-    Viewport(Context c,WebView web,int mode) {
-        super(c);
-        this.web=web;
-        this.mode=mode;
-        addView(web);
-        web.setPivotX(0); web.setPivotY(0);
-    }
-    protected void onMeasure(int ws,int hs) {
-        int w=MeasureSpec.getSize(ws),h=MeasureSpec.getSize(hs);
-        setMeasuredDimension(w,h);
-        int width=mode==0?w:Math.round(WIDTH[mode]*getResources().getDisplayMetrics().density);
-        // Use the tablet aspect ratio instead of letterboxing a 16:9 canvas.
-        int height=mode==0||w==0?h:Math.round(width*(h/(float)w));
-        web.measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY));
-    }
-    protected void onLayout(boolean changed,int l,int t,int r,int b) {
-        int w=web.getMeasuredWidth(),h=web.getMeasuredHeight();
-        if(w==0||h==0)return;
-        float scale=(r-l)/(float)w;
-        web.setScaleX(scale); web.setScaleY(scale);
-        int x=Math.round((r-l-w*scale)/2),y=Math.round((b-t-h*scale)/2);
-        web.layout(x,y,x+w,y+h);
+
+    // Keep the Android surface screen-sized. A UHD WebView scaled after layout
+    // can exceed the GPU texture limit on high-density tablets.
+    static boolean install(WebView web,String target,int mode) {
+        if(!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return false;
+        URI uri=URI.create(target);
+        String origin=uri.getScheme()+"://"+uri.getRawAuthority();
+        String script="(()=>{if(window!==top)return;"+
+            "const content='width="+WIDTH[mode]+", user-scalable=yes';"+
+            "function apply(){const head=document.head;if(!head)return;"+
+            "const tags=head.querySelectorAll('meta[name=viewport i]');"+
+            "if(!tags.length){const tag=document.createElement('meta');tag.name='viewport';"+
+            "tag.content=content;head.appendChild(tag)}"+
+            "for(const tag of tags)if(tag.content!==content)tag.content=content}"+
+            "const observer=new MutationObserver(()=>{apply();if(document.head){"+
+            "observer.disconnect();observer.observe(document.head,{childList:true,subtree:true,"+
+            "attributes:true,attributeFilter:['content','name']})}});"+
+            "observer.observe(document,{subtree:true,childList:true});apply()})();";
+        WebViewCompat.addDocumentStartJavaScript(web,script,Collections.singleton(origin));
+        return true;
     }
 }

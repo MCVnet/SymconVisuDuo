@@ -416,8 +416,8 @@ public class MainActivity extends Activity {
             s.setAllowFileAccess(false);
             s.setAllowContentAccess(false);
             int mode=prefs.getInt("mode"+i,0);
-            s.setUseWideViewPort(mode==0);
-            s.setLoadWithOverviewMode(mode==0);
+            s.setUseWideViewPort(true);
+            s.setLoadWithOverviewMode(true);
             s.setSupportZoom(true);
             s.setBuiltInZoomControls(true);
             s.setDisplayZoomControls(false);
@@ -470,7 +470,9 @@ public class MainActivity extends Activity {
                     return true;
                 }
             });
-            addView(new Viewport(MainActivity.this,web,mode));
+            addView(web,MATCH_PARENT,MATCH_PARENT);
+            if(mode!=0 && !Viewport.install(web,target,mode))
+                toast("Automatische Breite aktiv. Für feste Auflösungen Android System WebView aktualisieren.");
             String secret=get("secret"+i);
             if(!secret.isEmpty()) {
                 try {
