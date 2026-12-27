@@ -1,6 +1,14 @@
 # SymconVisuDuo
 
-Eine Mac-App für drei bestehende Visualisierungen: **IPSView**, **Symcon Kacheln** und das klassische **WebFront**. Umschalten per Tab oder mehrere nebeneinander.
+Für macOS und Android-Tablets kombiniert SymconVisuDuo drei bestehende Visualisierungen. **IPSView**, **Symcon Kacheln** und das klassische **WebFront**. Umschalten per Tab oder mehrere nebeneinander.
+
+## Android-Tablet ab Android 8
+
+[**APK herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.0/SymconVisuDuo-Tablet-1.0.apk) · [Anleitung mit Screenshots](android/README.md)
+
+Die App startet im Vollbild. Über die verschiebbare Menütaste ☰ lassen sich Tabs, geteilte Ansicht und Einstellungen öffnen.
+
+## macOS
 
 ![SymconVisuDuo mit IPSView und Symcon Kacheln nebeneinander](docs/bilder/geteilt.png)
 
