@@ -8,7 +8,27 @@ import org.json.*;
 final class Catalog {
     static final String[] METHODS={"IVC_ListViews","WFC_GetVisualizations","WFC_GetConfigurators"};
     static List<String> fetch(String target,int tab) throws Exception {
-        URL url=new URL(new URL(target), tab==0?"/hook/ipsviewconnect/api/":"/api/");
+        URL base=new URL(target);
+        if(tab==0 && !base.getPath().endsWith("/") && !base.getPath().contains("."))
+            base=new URL(base,base.getPath()+"/");
+        URL url=new URL(base,tab==0?"api/":"/api/");
+        try { return request(url,tab); }
+        catch(FileNotFoundException ex) {
+            URL standard=new URL(base,"/hook/ipsviewconnect/api/");
+            if(tab!=0 || standard.getPath().equals(url.getPath())) throw ex;
+            return request(standard,tab);
+        }
+    }
+    static String describe(Exception e) {
+        if(e instanceof UnknownHostException) return "Servername nicht gefunden. Adresse oder IP prüfen.";
+        if(e instanceof SocketTimeoutException) return "Der Server antwortet nicht rechtzeitig.";
+        if(e instanceof javax.net.ssl.SSLException) return "HTTPS-Verbindung oder Zertifikat ungültig.";
+        if(e instanceof FileNotFoundException) return "API nicht gefunden (HTTP 404).";
+        if(e instanceof JSONException) return "Der Server hat keine gültige Liste geliefert.";
+        if(e instanceof ProtocolException) return e.getMessage();
+        return "Server nicht erreichbar. WLAN, Adresse und Port prüfen.";
+    }
+    private static List<String> request(URL url,int tab) throws Exception {
         HttpURLConnection c=(HttpURLConnection)url.openConnection();
         try {
             c.setInstanceFollowRedirects(false);
@@ -20,7 +40,10 @@ final class Catalog {
             JSONObject query=new JSONObject().put("jsonrpc","2.0").put("id","1")
                 .put("method",METHODS[tab]).put("params",new JSONArray());
             try(OutputStream out=c.getOutputStream()) { out.write(query.toString().getBytes("UTF-8")); }
-            if(c.getResponseCode()!=200) throw new IOException();
+            int status=c.getResponseCode();
+            if(status==404) throw new FileNotFoundException();
+            if(status!=200) throw new ProtocolException("HTTP "+status+
+                (status==401||status==403?" – Zugriff verweigert.":" – Serveradresse prüfen."));
             StringBuilder body=new StringBuilder();
             try(Reader in=new InputStreamReader(c.getInputStream(),"UTF-8")) {
                 char[] buf=new char[4096];
@@ -30,7 +53,9 @@ final class Catalog {
                     if(body.length()>2097152) throw new IOException();
                 }
             }
-            JSONArray items=new JSONObject(body.toString()).getJSONArray("result");
+            JSONObject response=new JSONObject(body.toString().trim());
+            if(!response.isNull("error")) throw new ProtocolException("Der Server hat die Listenabfrage abgelehnt.");
+            JSONArray items=response.getJSONArray("result");
             List<String> rows=new ArrayList<>();
             for(int j=0;j<items.length();j++) {
                 JSONObject item=items.optJSONObject(j);

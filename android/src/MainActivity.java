@@ -16,11 +16,13 @@ public class MainActivity extends Activity {
     static final int NAVY=0xff0c1729, PANEL=0xff1a2b42, BLUE=0xff1166cc, LIGHT=0xffc6d6ed;
     SharedPreferences prefs;
     FrameLayout root;
-    LinearLayout content, toolbar, panes;
-    Button handle;
+    LinearLayout toolbar, panes;
+    HorizontalScrollView scroll;
+    final Runnable hideMenu=()->menu(false);
+    float startX,startY;
+    boolean tracking,consumed;
     final Pane[] pages = new Pane[3];
-    int first, second;
-    float ratio;
+    int first;
     boolean full, ready;
     final Handler timer = new Handler(Looper.getMainLooper());
 
@@ -64,8 +66,7 @@ public class MainActivity extends Activity {
         prefs=getSharedPreferences("tablet",MODE_PRIVATE);
         full=prefs.getBoolean("full",true);
         first=prefs.getInt("first",0);
-        second=prefs.getInt("second",-1);
-        ratio=prefs.getFloat("ratio",0.5f);
+        prefs.edit().remove("second").remove("ratio").apply();
         root=new FrameLayout(this);
         root.setBackgroundColor(NAVY);
         setContentView(root);
@@ -104,105 +105,118 @@ public class MainActivity extends Activity {
     }
     void start() {
         root.removeAllViews();
-        content=column();
-        root.addView(content);
-        HorizontalScrollView scroll=new HorizontalScrollView(this);
+        panes=new LinearLayout(this);
+        root.addView(panes,MATCH_PARENT,MATCH_PARENT);
+        scroll=new HorizontalScrollView(this);
+        scroll.setBackgroundColor(NAVY);
+        scroll.setClickable(true);
         scroll.setHorizontalScrollBarEnabled(false);
         toolbar=new LinearLayout(this);
         toolbar.setPadding(dp(5),dp(2),dp(5),dp(2));
         scroll.addView(toolbar);
-        content.addView(scroll,MATCH_PARENT,WRAP_CONTENT);
-        panes=new LinearLayout(this);
-        content.addView(panes,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
-        handle=button("☰",false,()->menu(true));
-        handle.setContentDescription("Menü einblenden");
-        handle.setAlpha(.78f);
-        FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.END|Gravity.TOP);
-        hp.setMargins(dp(6),dp(6),dp(6),dp(6));
-        root.addView(handle,hp);
-        // Keep the handle on the right edge, even after rotation.
-        root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->
-            handle.setTranslationY(prefs.getFloat("handleY",0)*handleRange()));
-        handle.setOnTouchListener(new View.OnTouchListener() {
-            float down, start;
-            boolean dragging;
-            public boolean onTouch(View v,MotionEvent e) {
-                float y=e.getRawY();
-                switch(e.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        down=y; start=v.getTranslationY(); dragging=false; break;
-                    case MotionEvent.ACTION_MOVE:
-                        if(Math.abs(y-down)>dp(6)) dragging=true;
-                        if(dragging) v.setTranslationY(Math.max(0,Math.min(handleRange(),start+y-down)));
-                        break;
-                    case MotionEvent.ACTION_UP:
-                        if(!dragging) v.performClick();
-                        else prefs.edit().putFloat("handleY",v.getTranslationY()/handleRange()).apply();
-                        break;
-                }
-                return true;
+        root.addView(scroll,MATCH_PARENT,WRAP_CONTENT);
+        root.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View v,android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(v,info);
+                info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(
+                    android.R.id.toggle,"Menü ein- oder ausblenden"));
+            }
+            @Override public boolean performAccessibilityAction(View v,int action,Bundle args) {
+                if(action==android.R.id.toggle) { menu(!menuVisible()); return true; }
+                return super.performAccessibilityAction(v,action,args);
             }
         });
         ready=true;
         render();
-        menu(!full);
+        menu(false);
+        if(!prefs.getBoolean("swipeHint",false)) {
+            toast("Menü öffnen: knapp unter dem oberen Rand nach unten wischen.");
+            prefs.edit().putBoolean("swipeHint",true).remove("handleY").apply();
+        }
         if(!prefs.getBoolean("configured",false)) settings();
+        else if(needsView()) settings(true);
     }
-    float handleRange() {
-        return Math.max(1,root.getHeight()-root.getPaddingTop()-root.getPaddingBottom()-dp(60));
-    }
+    boolean menuVisible() { return ready && scroll.getVisibility()==View.VISIBLE; }
     void menu(boolean show) {
-        ((View)toolbar.getParent()).setVisibility(show?View.VISIBLE:View.GONE);
-        handle.setVisibility(show?View.GONE:View.VISIBLE);
+        timer.removeCallbacks(hideMenu);
+        scroll.setVisibility(show?View.VISIBLE:View.GONE);
+        if(show) {
+            scroll.scrollTo(0,0);
+            scheduleHide();
+        }
+    }
+    void scheduleHide() {
+        timer.removeCallbacks(hideMenu);
+        android.view.accessibility.AccessibilityManager am=getSystemService(android.view.accessibility.AccessibilityManager.class);
+        if(menuVisible() && !am.isTouchExplorationEnabled()) timer.postDelayed(hideMenu,5000);
+    }
+    @Override public boolean dispatchTouchEvent(MotionEvent e) {
+        if(!ready) return super.dispatchTouchEvent(e);
+        int action=e.getActionMasked();
+        if(action==MotionEvent.ACTION_DOWN) {
+            consumed=false;
+            startX=e.getX(); startY=e.getY();
+            int[] pos=new int[2];
+            root.getLocationInWindow(pos);
+            float y=startY-pos[1]-root.getPaddingTop();
+            tracking=!menuVisible() && y>=0 && y<=dp(64);
+            if(menuVisible()) {
+                timer.removeCallbacks(hideMenu);
+                // Closing the bar must never activate a smart-home control underneath.
+                if(y>=scroll.getHeight()) { menu(false); consumed=true; }
+            }
+        }
+        if(consumed) return true;
+        if(action==MotionEvent.ACTION_POINTER_DOWN) tracking=false;
+        if(tracking && action==MotionEvent.ACTION_MOVE) {
+            float dy=e.getY()-startY, dx=Math.abs(e.getX()-startX);
+            if(dy < -dp(10) || dx>dp(28)) tracking=false;
+            else if(dy>=dp(42) && dy>dx*1.5f) {
+                MotionEvent cancel=MotionEvent.obtain(e);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+                consumed=true; tracking=false;
+                menu(true);
+                return true;
+            }
+        }
+        boolean handled=super.dispatchTouchEvent(e);
+        if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL) {
+            tracking=false;
+            if(menuVisible()) scheduleHide();
+        }
+        return handled;
+    }
+    @Override public boolean onKeyUp(int key,KeyEvent e) {
+        if(ready && key==KeyEvent.KEYCODE_MENU) { menu(!menuVisible()); return true; }
+        return super.onKeyUp(key,e);
     }
     void render() {
-        prefs.edit().putInt("first",first).putInt("second",second).putBoolean("full",full).apply();
+        prefs.edit().putInt("first",first).putBoolean("full",full).apply();
         toolbar.removeAllViews();
         panes.removeAllViews();
         for(int i=0;i<3;i++) {
             final int n=i;
-            toolbar.addView(button(NAMES[i],i==first||i==second,()->{
-                first=n; second=-1; render(); menu(!full);
+            toolbar.addView(button(NAMES[i],i==first,()->{
+                first=n; render(); menu(false);
+                if(needsView()) settings(true);
             }));
         }
-        toolbar.addView(button("Teilen",second>=0,()->new AlertDialog.Builder(this)
-            .setTitle("Ansicht wählen").setItems(new String[]{"IPSView + Symcon Kacheln",
-                "IPSView + WebFront","Symcon Kacheln + WebFront"},(d,i)->{
-                    first=i==2?1:0; second=i==0?1:2; render(); menu(!full);
-                }).show()));
+        if(first==0) toolbar.addView(button("View wählen",false,()->settings(true)));
         toolbar.addView(button("Neu laden",false,()->{
-            pages[first].load(); if(second>=0) pages[second].load(); menu(!full);
+            pages[first].load(); menu(false);
         }));
         toolbar.addView(button("Einstellungen",false,this::settings));
         toolbar.addView(button(full?"Vollbild beenden":"Vollbild",full,()->{
-            full=!full; immersive(); render(); menu(!full);
+            full=!full; immersive(); render(); menu(false);
         }));
-        if(full) toolbar.addView(button("Ausblenden",false,()->menu(false)));
-        attach(first,second<0?1:ratio);
-        if(second>=0) {
-            TextView grip=label("⋮",22);
-            grip.setPadding(0,0,0,0);
-            grip.setBackgroundColor(PANEL);
-            grip.setGravity(Gravity.CENTER);
-            grip.setContentDescription("Trennlinie verschieben");
-            panes.addView(grip,dp(24),MATCH_PARENT);
-            attach(second,1-ratio);
-            grip.setOnTouchListener((v,e)->{
-                if(e.getAction()==MotionEvent.ACTION_MOVE) {
-                    int[] pos=new int[2]; panes.getLocationOnScreen(pos);
-                    ratio=Math.max(.2f,Math.min(.8f,(e.getRawX()-pos[0]-v.getWidth()/2f)/(panes.getWidth()-v.getWidth())));
-                    pages[first].setLayoutParams(weight(ratio));
-                    pages[second].setLayoutParams(weight(1-ratio));
-                }
-                if(e.getAction()==MotionEvent.ACTION_UP) prefs.edit().putFloat("ratio",ratio).apply();
-                return true;
-            });
-        }
+        toolbar.addView(button("Ausblenden",false,()->menu(false)));
+        if(pages[first]==null) pages[first]=new Pane(first);
+        panes.addView(pages[first],MATCH_PARENT,MATCH_PARENT);
     }
-    LinearLayout.LayoutParams weight(float w) { return new LinearLayout.LayoutParams(0,MATCH_PARENT,w); }
-    void attach(int i,float w) {
-        if(pages[i]==null) pages[i]=new Pane(i);
-        panes.addView(pages[i],weight(w));
+    boolean needsView() {
+        return first==0 && !get("target0").isEmpty() && get("id0").isEmpty();
     }
     String get(String key) { return prefs.getString(key,""); }
     EditText field(String key,String hint,boolean numeric) {
@@ -217,17 +231,27 @@ public class MainActivity extends Activity {
     String value(EditText field) { return field.getText().toString().trim(); }
     void browse(int tab,String target,Button button,EditText id,TextView selection) {
         if(target.isEmpty()) { toast("Bitte zuerst den Server eintragen."); return; }
+        String caption=button.getText().toString();
         button.setEnabled(false); button.setText("Lädt …");
         new Thread(()->{
+            String failure=null;
             java.util.List<String> entries;
             try { entries=Catalog.fetch(target,tab); }
-            catch(Exception e) { entries=null; }
+            catch(Exception e) { entries=null; failure=Catalog.describe(e); }
+            final String reason=failure;
             final java.util.List<String> rows=entries;
             runOnUiThread(()->{
                 if(!button.isAttachedToWindow()||isFinishing())return;
-                button.setEnabled(true); button.setText("Liste laden");
-                if(rows==null) { toast("Abruf fehlgeschlagen. Server, Zugriff und Zertifikat prüfen."); return; }
-                if(rows.isEmpty()) { toast("Keine Visualisierungen gefunden."); return; }
+                button.setEnabled(true); button.setText(caption);
+                if(rows==null || rows.isEmpty()) {
+                    String hint=tab==0?" IPSViewConnect und die Freigabe der Views prüfen.":"";
+                    new AlertDialog.Builder(this).setTitle(NAMES[tab])
+                        .setMessage((reason==null?"Der Server meldet keine Einträge.":reason)+hint+
+                            " Alternativ die ID direkt eintragen.")
+                        .setPositiveButton("Erneut versuchen",(d,n)->button.performClick())
+                        .setNegativeButton("Schließen",null).show();
+                    return;
+                }
                 LinearLayout box=column();
                 EditText search=new EditText(this);
                 search.setHint("Name oder ID suchen"); search.setSingleLine();
@@ -236,8 +260,8 @@ public class MainActivity extends Activity {
                 ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,
                     new java.util.ArrayList<>(rows));
                 list.setAdapter(adapter);
-                box.addView(list,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
-                AlertDialog dialog=new AlertDialog.Builder(this).setTitle(NAMES[tab]).setView(box)
+                box.addView(list,MATCH_PARENT,Math.min(dp(420),getResources().getDisplayMetrics().heightPixels/2));
+                AlertDialog dialog=new AlertDialog.Builder(this).setTitle(NAMES[tab]+" · "+rows.size()+" gefunden").setView(box)
                     .setNegativeButton("Abbrechen",null).show();
                 search.addTextChangedListener(new Change(){
                     public void afterTextChanged(android.text.Editable e) {
@@ -248,7 +272,8 @@ public class MainActivity extends Activity {
                 });
                 list.setOnItemClickListener((parent,v,pos,key)->{
                     String row=adapter.getItem(pos);
-                    id.setText(row.substring(row.lastIndexOf(' ')+1));
+                    String number=row.substring(row.lastIndexOf(' ')+1);
+                    if(!value(id).equals(number)) id.setText(number);
                     selection.setText(row); dialog.dismiss();
                 });
             });
@@ -258,7 +283,10 @@ public class MainActivity extends Activity {
         public void beforeTextChanged(CharSequence s,int start,int count,int after){}
         public void onTextChanged(CharSequence s,int start,int before,int count){}
     }
-    void settings() {
+    void settings() { settings(false); }
+    void settings(boolean pickView) {
+        menu(false);
+        Button[] loaders=new Button[3];
         LinearLayout form=column();
         form.setPadding(dp(16),0,dp(16),dp(8));
         form.addView(label("Gemeinsamer Server · ohne Protokoll gilt HTTP mit Port 3777",14));
@@ -281,7 +309,7 @@ public class MainActivity extends Activity {
             panel.addView(url[i]=field("url"+i,"Eigene Adresse (optional) · "+Address.PATH[i],false),MATCH_PARENT,WRAP_CONTENT);
             LinearLayout row=new LinearLayout(this);
             row.addView(id[i]=field("id"+i,"ID (optional)",true),new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
-            Button load=button("Liste laden",true,()->{});
+            Button load=loaders[i]=button(i==0?"Views suchen":"Liste laden",true,()->{});
             row.addView(load);
             panel.addView(row,MATCH_PARENT,WRAP_CONTENT);
             panel.addView(selection[i]=label(get("name"+i),15));
@@ -329,6 +357,7 @@ public class MainActivity extends Activity {
         scroll.addView(form);
         AlertDialog d=new AlertDialog.Builder(this).setTitle("Server und Visualisierungen").setView(scroll)
             .setNegativeButton("Abbrechen",null).setPositiveButton("Speichern",null).show();
+        if(pickView) loaders[0].post(()->loaders[0].performClick());
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String base=value(shared);
             SharedPreferences.Editor edit=prefs.edit().putString("shared",base);
@@ -360,7 +389,13 @@ public class MainActivity extends Activity {
                 pages[i].dispose(); pages[i]=null;
             }
             edit.putBoolean("configured",true).apply();
-            d.dismiss(); render(); menu(!full);
+
+            int selected=tabs.getCheckedRadioButtonId()-1;
+            if(selected>=0 && !get("target"+selected).isEmpty()) first=selected;
+            d.dismiss(); render(); menu(false);
+            if(!pickView && needsView() && reload[0]) {
+                settings(true);
+            }
         });
     }
     void toast(String message) { Toast.makeText(this,message,Toast.LENGTH_LONG).show(); }
@@ -475,8 +510,8 @@ public class MainActivity extends Activity {
         }
     }
     @Override public void onBackPressed() {
-        if(ready && full && handle.getVisibility()==View.GONE) { menu(false); return; }
-        if(ready && second<0 && pages[first].web!=null && pages[first].web.canGoBack()) {
+        if(menuVisible()) { menu(false); return; }
+        if(ready && pages[first].web!=null && pages[first].web.canGoBack()) {
             pages[first].web.goBack(); return;
         }
         super.onBackPressed();
