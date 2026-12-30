@@ -203,7 +203,7 @@ public class MainActivity extends Activity {
                 if(needsView()) settings(true);
             }));
         }
-        if(first==0) toolbar.addView(button("View wählen",false,()->settings(true)));
+        if(first==0 && !prefs.getBoolean("clientSettings",false)) toolbar.addView(button("View wählen",false,()->settings(true)));
         toolbar.addView(button("Neu laden",false,()->{
             pages[first].load(); menu(false);
         }));
@@ -216,7 +216,7 @@ public class MainActivity extends Activity {
         panes.addView(pages[first],MATCH_PARENT,MATCH_PARENT);
     }
     boolean needsView() {
-        return first==0 && !get("target0").isEmpty() && get("id0").isEmpty();
+        return first==0 && !prefs.getBoolean("clientSettings",false) && !get("target0").isEmpty() && get("id0").isEmpty();
     }
     String get(String key) { return prefs.getString(key,""); }
     EditText field(String key,String hint,boolean numeric) {
@@ -299,6 +299,9 @@ public class MainActivity extends Activity {
         TextView[] selection=new TextView[3];
         CheckBox[] clear=new CheckBox[3];
         Spinner[] resolution=new Spinner[3];
+        CheckBox client=new CheckBox(this);
+        client.setText("Verbindung in IPSView verwalten (View, Anmeldung und Lizenz-E-Mail)");
+        client.setChecked(prefs.getBoolean("clientSettings",false));
         LinearLayout[] section=new LinearLayout[3];
         for(int i=0;i<3;i++) {
             final int n=i;
@@ -311,6 +314,7 @@ public class MainActivity extends Activity {
             row.addView(id[i]=field("id"+i,"ID (optional)",true),new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
             Button load=loaders[i]=button(i==0?"Views suchen":"Liste laden",true,()->{});
             row.addView(load);
+            if(i==0) panel.addView(client);
             panel.addView(row,MATCH_PARENT,WRAP_CONTENT);
             panel.addView(selection[i]=label(get("name"+i),15));
             load.setOnClickListener(v->{
@@ -328,6 +332,18 @@ public class MainActivity extends Activity {
             clear[i].setText("Gespeichertes Passwort löschen");
             clear[i].setVisibility(get("secret"+i).isEmpty()?View.GONE:View.VISIBLE);
             panel.addView(clear[i]);
+            if(i==0) {
+                Runnable refresh=()->{
+                    int visibility=client.isChecked()?View.GONE:View.VISIBLE;
+                    row.setVisibility(visibility);
+                    selection[0].setVisibility(visibility);
+                    p.setVisibility(visibility);
+                    if(client.isChecked()) { p.setText(""); clear[0].setChecked(false); }
+                    clear[0].setVisibility(get("secret0").isEmpty()?View.GONE:visibility);
+                };
+                client.setOnCheckedChangeListener((button,checked)->refresh.run());
+                refresh.run();
+            }
             Change changed=new Change(){
                 public void afterTextChanged(android.text.Editable e) {
                     selection[n].setText("");
@@ -360,7 +376,7 @@ public class MainActivity extends Activity {
         if(pickView) loaders[0].post(()->loaders[0].performClick());
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String base=value(shared);
-            SharedPreferences.Editor edit=prefs.edit().putString("shared",base);
+            SharedPreferences.Editor edit=prefs.edit().putString("shared",base).putBoolean("clientSettings",client.isChecked());
             boolean[] reload=new boolean[3];
             boolean any=false;
             try {
@@ -377,7 +393,7 @@ public class MainActivity extends Activity {
                     }
                     if(clear[i].isChecked()||changed) edit.remove("secret"+i);
                     if(!password.isEmpty()) edit.putString("secret"+i,Vault.seal(i+"|"+target,password));
-                    reload[i]=changed||!password.isEmpty()||clear[i].isChecked()||mode!=prefs.getInt("mode"+i,0);
+                    reload[i]=(i==0 && client.isChecked()!=prefs.getBoolean("clientSettings",false))||changed||!password.isEmpty()||clear[i].isChecked()||mode!=prefs.getInt("mode"+i,0);
                     edit.putString("url"+i,own).putString("id"+i,number).putString("target"+i,target)
                         .putInt("mode"+i,mode).putString("name"+i,selection[i].getText().toString());
                 }
@@ -407,9 +423,13 @@ public class MainActivity extends Activity {
         final Runnable retry=this::load;
         Pane(int i) {
             super(MainActivity.this);
-            index=i; target=get("target"+i);
+            index=i;
+            boolean client=i==0 && prefs.getBoolean("clientSettings",false);
+            target=client?get("target0").split("[?]",2)[0]:get("target"+i);
             if(target.isEmpty()) { message("Server einrichten",false); return; }
             web=new WebView(MainActivity.this);
+            if(i==2 && androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.MULTI_PROFILE))
+                androidx.webkit.WebViewCompat.setProfile(web,"WebFront");
             WebSettings s=web.getSettings();
             s.setJavaScriptEnabled(true);
             s.setDomStorageEnabled(true);
@@ -426,6 +446,7 @@ public class MainActivity extends Activity {
             web.setWebViewClient(new WebViewClient(){
                 @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r) {
                     String scheme=r.getUrl().getScheme();
+                    if(index==0 && !r.isForMainFrame() && ("data".equals(scheme) || "blob".equals(scheme) || "about".equals(scheme))) return false;
                     return !"http".equals(scheme) && !"https".equals(scheme);
                 }
                 @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r) {
@@ -473,7 +494,7 @@ public class MainActivity extends Activity {
             addView(web,MATCH_PARENT,MATCH_PARENT);
             if(mode!=0 && !Viewport.install(web,target,mode))
                 toast("Automatische Breite aktiv. Für feste Auflösungen Android System WebView aktualisieren.");
-            String secret=get("secret"+i);
+            String secret=client?"":get("secret"+i);
             if(!secret.isEmpty()) {
                 try {
                     if(!Login.install(web,i,target,Vault.open(i+"|"+target,secret)))

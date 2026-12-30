@@ -1,8 +1,8 @@
-# SymconVisuDuo für iPhone
+# SymconVisuDuo für iPhone und iPad
 
-**Demnächst im App Store** · Ab iOS 17
+**Demnächst im App Store** · Ab iOS und iPadOS 17
 
-SymconVisuDuo bringt deine vorhandenen Smart-Home-Ansichten aufs iPhone. Wähle eine View über ihren Namen oder ihre ID und wechsle im Hoch- oder Querformat zwischen IPSView, Symcon Kacheln und WebFront. Die App merkt sich die zuletzt geöffnete Ansicht und speichert deine Visu-Passwörter im iOS-Schlüsselbund.
+SymconVisuDuo bringt deine vorhandenen Smart-Home-Ansichten aufs iPhone und iPad. Wähle eine View über ihren Namen oder ihre ID und wechsle im Hoch- oder Querformat zwischen IPSView, Symcon Kacheln und WebFront. Die App merkt sich die zuletzt geöffnete Ansicht und speichert deine Visu-Passwörter im iOS-Schlüsselbund.
 
 Du brauchst einen erreichbaren Symcon-Server. Für den IPSView-Tab muss dort der WebClient über IPSViewConnect eingerichtet sein. Die Kacheln und das klassische WebFront lassen sich unabhängig davon nutzen.
 
@@ -21,7 +21,7 @@ Du brauchst einen erreichbaren Symcon-Server. Für den IPSView-Tab muss dort der
 5. Das Visu-Passwort optional eingeben und speichern. Die App legt es im iOS-Schlüsselbund ab. Beim Wechsel der Adresse oder ID muss es neu eingegeben werden. Ein separates HTTP-Passwort fragt die Webansicht bei Bedarf ab. Ein vorgelagerter HTTP-Schutz kann den Listenabruf verhindern. Dann die ID manuell eintragen.
 6. Zum Wechseln der Ansicht knapp unter der oberen Bildschirmkante nach unten wischen. Die Leiste enthält die drei Ansichten, „Neu laden“ und das Zahnrad. Nach fünf Sekunden blendet sie sich aus. Mit VoiceOver bleibt sie bis zur Auswahl stehen.
 
-Für Kacheln und WebFront empfiehlt sich auf dem iPhone zunächst „Automatisch“. Im Querformat lässt sich bei Bedarf eine virtuelle Breite von 1280 bis 3840 wählen. Die Webseite entscheidet mit, wie sie skaliert. IPSView verwendet den WebClient. Für externe Portale in eingebetteten Frames gelten die Cookie- und Einbettungsregeln von WebKit.
+Ab Version 1.1 lässt sich unter **Anzeigebreite** für jede der drei Ansichten separat „Automatisch“ oder eine Breite von 768 bis 3840 Pixeln auswählen. IPSView verwendet im Automatikmodus mindestens 1280 Punkte für die virtuelle Ansicht und passt sie an die verfügbare Breite an. Ist ein breiter Grundriss rechts abgeschnitten, wähle die Breite, für die deine View entworfen wurde, etwa 1920. Für größere Schaltflächen wähle eine kleinere Breite. Die App berücksichtigt die geschützten Bildschirmbereiche auch nach dem Drehen. IPSView verwendet den WebClient. Für externe Portale in eingebetteten Frames gelten die Cookie- und Einbettungsregeln von WebKit.
 
 ## Screenshots
 
@@ -34,3 +34,10 @@ Die Aufnahmen zeigen die öffentliche Symcon-Demo im iPhone-17-Pro-Simulator. Ti
 | IPSView | Kacheln | WebFront |
 |---|---|---|
 | ![IPSView](Bilder/IPSView.png) | ![Kacheln](Bilder/Kacheln.png) | ![WebFront](Bilder/WebFront.png) |
+
+
+## IPSView-Verbindung beim Start
+
+Wenn sich die Authentifizierung beim Neustart auf ViewConnect zurückstellt, aktiviere unter **Einstellungen → IPSView** die Option **Verbindung in IPSView verwalten**. Wähle die Verbindung und die View einmal im WebClient aus. Die App startet ihn dann ohne View-ID und ohne automatische Passwortübergabe. Zum bisherigen Direktstart kannst du den Schalter wieder ausschalten.
+
+SymconVisuDuo verlangt keine eigene Lizenz-E-Mail. Hinweise des IPSView-WebClients bleiben sichtbar.

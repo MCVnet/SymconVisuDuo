@@ -15,7 +15,7 @@ public enum LoginScript {
     }
 
     public static func source(for target: PaneTarget, password: String) -> String? {
-        guard !password.isEmpty, let origin = originString(target.root) else { return nil }
+        guard !target.useClientSettings, !password.isEmpty, let origin = originString(target.root) else { return nil }
         let guardLine = "if (window.top !== window || location.origin !== \(js(origin))) return;"
 
         guard let parameter = secretParameter(for: target.kind) else {
@@ -79,5 +79,37 @@ public enum LoginScript {
         return String(decoding: data, as: UTF8.self)
             .replacingOccurrences(of: "\u{2028}", with: "\\u2028")
             .replacingOccurrences(of: "\u{2029}", with: "\\u2029")
+    }
+}
+
+extension LoginScript {
+    /// IPSView erstellt für HTMLBox und TileHTML jeweils einen neuen, noch
+    /// nicht eingehängten Frame und setzt zuerst src, danach webContentN.
+    /// srcdoc vermeidet eine Navigation zu langen data-URLs. Der Sandbox
+    /// fehlt bewusst allow-same-origin, wie beim ursprünglichen data-Dokument.
+    public static func widgetScript(for target: PaneTarget) -> String? {
+        guard target.kind == .ipsview, let origin = originString(target.root) else { return nil }
+        return """
+        (() => {
+          if (window !== top || location.origin !== \(js(origin)) || location.pathname !== new URL(\(js(target.probeURL.absoluteString))).pathname) return;
+          const proto = HTMLIFrameElement.prototype;
+          const name = Object.getOwnPropertyDescriptor(proto, 'name');
+          if (!name?.configurable || !name.set) return;
+          Object.defineProperty(proto, 'name', { ...name, set(value) {
+            name.set.call(this, value);
+            if (this.isConnected || !/^webContent[0-9]+$/.test(this.name) ||
+                this.hasAttribute('sandbox') || this.hasAttribute('srcdoc')) return;
+            const src = this.getAttribute('src') || '';
+            const header = /^data:text\\/html(?:;charset=utf-8)?(;base64)?,/i.exec(src);
+            if (!header) return;
+            try {
+              const data = decodeURIComponent(src.slice(header[0].length));
+              const html = header[1] ? new TextDecoder().decode(Uint8Array.from(atob(data), c => c.charCodeAt(0))) : data;
+              this.setAttribute('sandbox', 'allow-scripts allow-forms');
+              this.srcdoc = html;
+            } catch (_) { /* Ungültige Nutzdaten dem Browser überlassen. */ }
+          }});
+        })();
+        """
     }
 }

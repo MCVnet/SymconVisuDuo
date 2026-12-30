@@ -1,10 +1,10 @@
 # SymconVisuDuo für Android-Tablets
 
-[**Version 1.4 herunterladen (APK)**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.4/SymconVisuDuo-Tablet-1.4.apk) · [Zur Mac-Version](../README.md)
+[**Version 1.5 herunterladen (APK)**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.5/SymconVisuDuo-Tablet-1.5.apk) · [Zur Mac-Version](../README.md)
 
 ## Installation
 
-1. Die Datei `SymconVisuDuo-Tablet-1.4.apk` auf das Tablet mit Android 8 oder neuer kopieren und in der Dateien-App öffnen.
+1. Die Datei `SymconVisuDuo-Tablet-1.5.apk` auf das Tablet mit Android 8 oder neuer kopieren und in der Dateien-App öffnen.
 2. Falls Android nachfragt, der Dateien-App die Installation aus dieser Quelle erlauben. Nach der Installation kann die Freigabe wieder ausgeschaltet werden.
 3. SymconVisuDuo starten. Beim Kaltstart erscheint für etwa 1,4 Sekunden das App-Symbol mit dem Copyright.
 
@@ -39,3 +39,10 @@ Ab Version 1.2 belegt jede Visualisierung die gesamte verfügbare Fläche. Beim 
 Mit JDK 17, Android SDK Platform 35 und Build Tools 35.0.0 die Variablen JAVA_HOME und ANDROID_HOME setzen und im Projektordner `./android/build.sh` ausführen. Die APK liegt danach in dist. Den privaten Signaturschlüssel samt Passwort in `~/.symconvisuduo` für künftige Updates sicher aufbewahren. Bei einem neuen Schlüssel ist keine Aktualisierung über die vorhandene Installation möglich.
 
 Android 15 im Tablet-Emulator. Listen aller drei Bereiche, Direktstart der Kacheln und WebFront sowie die IPSView-Passwortabfrage wurden mit der öffentlichen Demo geprüft. Das Update von 1.1 auf 1.2 wurde mit zuvor aktiver Teilung getestet. Unter 1.3 wurden die Wischgeste, das automatische Ausblenden und das Öffnen der Einstellungen geprüft. Unter 1.4 wurden die Kacheln in UHD bei 280 und 320 dpi sowie Touchbedienung und WebFront geprüft. Die Anmeldung am eigenen Server, Gerätesteuerung und eingebettete Portale bleiben vor Ort zu testen.
+
+
+## IPSView-Verbindung beim Start
+
+Wenn sich die Authentifizierung beim Neustart auf ViewConnect zurückstellt, aktiviere unter **Einstellungen → IPSView** die Option **Verbindung in IPSView verwalten**. Wähle die Verbindung und die View einmal im WebClient aus. Die App startet ihn dann ohne View-ID und ohne automatische Passwortübergabe. Zum bisherigen Direktstart kannst du den Schalter wieder ausschalten.
+
+SymconVisuDuo verlangt keine eigene Lizenz-E-Mail. Hinweise des IPSView-WebClients bleiben sichtbar.

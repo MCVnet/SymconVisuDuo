@@ -158,3 +158,19 @@ private func target(_ kind: VisuKind, shared: String = "192.168.1.10", _ change:
         #expect(PaneFailure.network(code: NSURLErrorServerCertificateUntrusted, host: "a").isCertificateProblem)
     }
 }
+
+@Test func clientSettingsPersist() throws {
+    let old = try JSONDecoder().decode(PaneConfig.self, from: Data(#"{"ownAddress":"","path":"","objectID":42,"httpUser":"","zoom":1}"#.utf8))
+    #expect(old.useClientSettings == nil)
+    var config = old
+    config.useClientSettings = true
+    let restored = try JSONDecoder().decode(PaneConfig.self, from: JSONEncoder().encode(config))
+    let page = try #require(PaneTarget(kind: .ipsview, config: restored, sharedAddress: "example.org"))
+    #expect(page.url.query == nil)
+    #expect(restored.objectID == 42)
+    #expect(LoginScript.source(for: page, password: "example") == nil)
+    #expect(LoginScript.widgetScript(for: page) != nil)
+    let tiles = try #require(PaneTarget(kind: .tiles, config: restored, sharedAddress: "example.org"))
+    #expect(tiles.url.fragment == "42")
+    #expect(LoginScript.widgetScript(for: tiles) == nil)
+}

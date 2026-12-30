@@ -10,6 +10,7 @@ public struct PaneConfig: Codable, Equatable, Sendable {
     public var objectID: Int?
     /// Benutzername für eine vorgeschaltete HTTP-Anmeldung (z. B. Reverse Proxy).
     public var httpUser = ""
+    public var useClientSettings: Bool?
     public var zoom = 1.0
 
     public init() {}
@@ -46,6 +47,7 @@ public enum ServerAddress {
 
 /// Alles, was ein Bereich zum Laden braucht.
 public struct PaneTarget: Equatable, Sendable {
+    public let useClientSettings: Bool
     public let kind: VisuKind
     /// Seitenadresse ohne Passwort.
     public let url: URL
@@ -66,11 +68,12 @@ public struct PaneTarget: Equatable, Sendable {
         } else if !keepsOwnPath {
             parts.path = kind.defaultPath
         }
-        if own.isEmpty {
+        useClientSettings = kind == .ipsview && config.useClientSettings == true
+        if own.isEmpty || useClientSettings {
             parts.query = nil
             parts.fragment = nil
         }
-        if let id = config.objectID {
+        if !useClientSettings, let id = config.objectID {
             switch kind {
             case .ipsview: parts.queryItems = [URLQueryItem(name: "View", value: String(id))]
             case .tiles, .webfront: parts.fragment = String(id)

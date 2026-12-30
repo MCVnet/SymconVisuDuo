@@ -68,23 +68,32 @@ private struct PaneSettings: View {
         let config = model.config(kind)
         Form {
             Section {
-                Picker(kind == .ipsview ? "View" : "Visualisierung", selection: Binding(
-                    get: { config.objectID }, set: { id in model.update(kind) { $0.objectID = id } })) {
-                    Text(kind == .ipsview ? "Im WebClient wählen" : "Auf der Startseite wählen").tag(Int?.none)
-                    if let id = config.objectID, !entries.contains(where: { $0.id == id }) {
-                        Text("ID \(String(id))").tag(Int?.some(id))
+                if kind == .ipsview {
+                    Toggle("Verbindung in IPSView verwalten", isOn: Binding(
+                        get: { config.useClientSettings == true },
+                        set: { value in model.update(kind) { $0.useClientSettings = value } }))
+                }
+                if kind != .ipsview || config.useClientSettings != true {
+                    Picker(kind == .ipsview ? "View" : "Visualisierung", selection: Binding(
+                        get: { config.objectID }, set: { id in model.update(kind) { $0.objectID = id } })) {
+                        Text(kind == .ipsview ? "Im WebClient wählen" : "Auf der Startseite wählen").tag(Int?.none)
+                        if let id = config.objectID, !entries.contains(where: { $0.id == id }) {
+                            Text("ID \(String(id))").tag(Int?.some(id))
+                        }
+                        ForEach(entries) { Text("\($0.name) (\(String($0.id)))").tag(Int?.some($0.id)) }
                     }
-                    ForEach(entries) { Text("\($0.name) (\(String($0.id)))").tag(Int?.some($0.id)) }
-                }
-                LabeledContent(listError ?? (entries.isEmpty ? "Auswahl vom Server" : "\(entries.count) gefunden")) {
-                    Button(isLoading ? "Wird geladen …" : "Liste laden") { Task { await loadList() } }
-                        .disabled(isLoading || model.target(kind) == nil)
-                }
-                CommitField(title: "ID", prompt: "optional", value: config.objectID.map(String.init) ?? "") { text in
-                    model.update(kind) { $0.objectID = Int(text.trimmingCharacters(in: .whitespaces)) }
-                }
-                CommitField(title: "Passwort", prompt: "optional", value: model.password(kind), isSecret: true) {
-                    model.setPassword($0, for: kind)
+                    LabeledContent(listError ?? (entries.isEmpty ? "Auswahl vom Server" : "\(entries.count) gefunden")) {
+                        Button(isLoading ? "Wird geladen …" : "Liste laden") { Task { await loadList() } }
+                            .disabled(isLoading || model.target(kind) == nil)
+                    }
+                    CommitField(title: "ID", prompt: "optional", value: config.objectID.map(String.init) ?? "") { text in
+                        model.update(kind) { $0.objectID = Int(text.trimmingCharacters(in: .whitespaces)) }
+                    }
+                    CommitField(title: "Passwort", prompt: "optional", value: model.password(kind), isSecret: true) {
+                        model.setPassword($0, for: kind)
+                    }
+                } else {
+                    Text("View, Anmeldung und Lizenz-E-Mail direkt im IPSView-WebClient einstellen.")
                 }
             } header: { Text(kind.title) } footer: { FooterText(passwordHelp) }
 

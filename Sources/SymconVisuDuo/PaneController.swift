@@ -96,6 +96,9 @@ final class PaneController: NSObject {
         let scripts = webView.configuration.userContentController
         scripts.removeAllUserScripts()
         if embeddedPages != nil { scripts.addUserScript(EmbeddedPages.script) }
+        if let widgets = LoginScript.widgetScript(for: target) {
+            scripts.addUserScript(WKUserScript(source: widgets, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+        }
         guard let source = LoginScript.source(for: target, password: model.password(kind)) else { return }
         scripts.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
     }
