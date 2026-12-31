@@ -38,6 +38,6 @@ Die Aufnahmen zeigen die öffentliche Symcon-Demo im iPhone-17-Pro-Simulator. Ti
 
 ## IPSView-Verbindung beim Start
 
-Wenn sich die Authentifizierung beim Neustart auf ViewConnect zurückstellt, aktiviere unter **Einstellungen → IPSView** die Option **Verbindung in IPSView verwalten**. Wähle die Verbindung und die View einmal im WebClient aus. Die App startet ihn dann ohne View-ID und ohne automatische Passwortübergabe. Zum bisherigen Direktstart kannst du den Schalter wieder ausschalten.
+Ab Android 1.6 und iOS/iPadOS 1.1 Build 4 für automatische Anmeldung **Verbindung in IPSView verwalten** ausschalten. View auswählen, dann die passende Authentifizierung wählen und die Zugangsdaten speichern. Bei einem Wechsel von Benutzer, Anmeldeart, View oder Server das Passwort neu eingeben. Die App verlangt keine eigene Lizenz-E-Mail.
 
-SymconVisuDuo verlangt keine eigene Lizenz-E-Mail. Hinweise des IPSView-WebClients bleiben sichtbar.
+Mit aktiviertem Schalter übernimmt der WebClient die Anmeldung. Sein Passwort gilt nur für die laufende Sitzung.

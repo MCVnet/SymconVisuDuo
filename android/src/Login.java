@@ -10,7 +10,7 @@ import java.util.Collections;
 import org.json.JSONObject;
 
 final class Login {
-    static boolean install(WebView web,int tab,String target,String password) {
+    static boolean install(WebView web,int tab,String target,String password,int method,String username) {
         if(!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return false;
         URI uri=URI.create(target);
         String origin=uri.getScheme()+"://"+uri.getRawAuthority();
@@ -36,6 +36,7 @@ final class Login {
                 "function policy(){if(!document.documentElement)return false;document.documentElement.prepend(meta);return true}"+
                 "if(!policy()){const obs=new MutationObserver(()=>{if(policy())obs.disconnect()});obs.observe(document,{childList:true})}"+
                 "const clean=location.href;const clear=()=>{if(location.href===t.href)history.replaceState(history.state,'',clean)};"+
+                (tab==0 && method!=1 ? "t.searchParams.set('User',"+JSONObject.quote(username)+");t.searchParams.set('Auth','"+method+"');" : "")+
                 "t.searchParams.set('"+name+"',"+JSONObject.quote(secret)+");t.search=t.search.replaceAll('+','%20');history.replaceState(history.state,'',t.href);"+
                 "addEventListener('pagehide',clear);setTimeout(clear,15000);";
         }

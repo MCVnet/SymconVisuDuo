@@ -10,6 +10,8 @@ public struct PaneConfig: Codable, Equatable, Sendable {
     public var objectID: Int?
     /// Benutzername für eine vorgeschaltete HTTP-Anmeldung (z. B. Reverse Proxy).
     public var httpUser = ""
+    public var ipsAuth: Int?
+    public var ipsUser: String?
     public var useClientSettings: Bool?
     public var zoom = 1.0
 
@@ -47,6 +49,8 @@ public enum ServerAddress {
 
 /// Alles, was ein Bereich zum Laden braucht.
 public struct PaneTarget: Equatable, Sendable {
+    public let ipsAuth: Int
+    public let ipsUser: String
     public let useClientSettings: Bool
     public let kind: VisuKind
     /// Seitenadresse ohne Passwort.
@@ -69,6 +73,8 @@ public struct PaneTarget: Equatable, Sendable {
             parts.path = kind.defaultPath
         }
         useClientSettings = kind == .ipsview && config.useClientSettings == true
+        ipsAuth = kind == .ipsview && !useClientSettings ? config.ipsAuth ?? 1 : 1
+        ipsUser = ipsAuth == 1 ? "" : (config.ipsUser ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if own.isEmpty || useClientSettings {
             parts.query = nil
             parts.fragment = nil

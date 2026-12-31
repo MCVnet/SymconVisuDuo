@@ -174,3 +174,12 @@ private func target(_ kind: VisuKind, shared: String = "192.168.1.10", _ change:
     #expect(tiles.url.fragment == "42")
     #expect(LoginScript.widgetScript(for: tiles) == nil)
 }
+
+@Test(arguments: [0, 2]) func ipsAccount(_ method: Int) throws {
+    let page = try #require(target(.ipsview) { $0.objectID = 42; $0.ipsAuth = method; $0.ipsUser = "a+b@example.org" })
+    #expect(page.url.query == "View=42")
+    let script = try #require(LoginScript.source(for: page, password: "example"))
+    #expect(script.contains("Auth=\(method)&User="))
+    #expect(script.contains("a+b@example.org"))
+    #expect(page != target(.ipsview) { $0.objectID = 42; $0.ipsAuth = method; $0.ipsUser = "other" })
+}

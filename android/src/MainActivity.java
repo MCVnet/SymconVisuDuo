@@ -299,6 +299,11 @@ public class MainActivity extends Activity {
         TextView[] selection=new TextView[3];
         CheckBox[] clear=new CheckBox[3];
         Spinner[] resolution=new Spinner[3];
+        Spinner auth=new Spinner(this);
+        auth.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,
+            new String[]{"RemoteAccess","ViewConnect","Benutzername und Kennwort"}));
+        auth.setSelection(prefs.getInt("auth",1));
+        EditText user=field("ipsUser","Benutzername der Verbindung",false);
         CheckBox client=new CheckBox(this);
         client.setText("Verbindung in IPSView verwalten (View, Anmeldung und Lizenz-E-Mail)");
         client.setChecked(prefs.getBoolean("clientSettings",false));
@@ -314,7 +319,12 @@ public class MainActivity extends Activity {
             row.addView(id[i]=field("id"+i,"ID (optional)",true),new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
             Button load=loaders[i]=button(i==0?"Views suchen":"Liste laden",true,()->{});
             row.addView(load);
-            if(i==0) panel.addView(client);
+            if(i==0) {
+                panel.addView(client);
+                panel.addView(label("Für automatischen Start mit Passwort den Haken entfernen und die Anmeldung hier speichern.",14));
+                panel.addView(auth,MATCH_PARENT,dp(50));
+                panel.addView(user,MATCH_PARENT,WRAP_CONTENT);
+            }
             panel.addView(row,MATCH_PARENT,WRAP_CONTENT);
             panel.addView(selection[i]=label(get("name"+i),15));
             load.setOnClickListener(v->{
@@ -335,12 +345,24 @@ public class MainActivity extends Activity {
             if(i==0) {
                 Runnable refresh=()->{
                     int visibility=client.isChecked()?View.GONE:View.VISIBLE;
+                    auth.setVisibility(visibility);
+                    user.setVisibility(auth.getSelectedItemPosition()==1?View.GONE:visibility);
                     row.setVisibility(visibility);
                     selection[0].setVisibility(visibility);
                     p.setVisibility(visibility);
                     if(client.isChecked()) { p.setText(""); clear[0].setChecked(false); }
                     clear[0].setVisibility(get("secret0").isEmpty()?View.GONE:visibility);
                 };
+                auth.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+                    public void onNothingSelected(AdapterView<?> v) {}
+                    public void onItemSelected(AdapterView<?> v,View view,int pos,long id) {
+                        refresh.run();
+                        if(pos!=prefs.getInt("auth",1)) p.setHint("Passwort für neue Anmeldung eingeben");
+                    }
+                });
+                user.addTextChangedListener(new Change(){
+                    public void afterTextChanged(android.text.Editable e) { p.setHint("Passwort für neue Anmeldung eingeben"); }
+                });
                 client.setOnCheckedChangeListener((button,checked)->refresh.run());
                 refresh.run();
             }
@@ -377,6 +399,10 @@ public class MainActivity extends Activity {
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             String base=value(shared);
             SharedPreferences.Editor edit=prefs.edit().putString("shared",base).putBoolean("clientSettings",client.isChecked());
+            int method=client.isChecked()?prefs.getInt("auth",1):auth.getSelectedItemPosition();
+            String username=client.isChecked()?get("ipsUser"):method==1?"":value(user);
+            boolean accountChanged=method!=prefs.getInt("auth",1)||!username.equals(get("ipsUser"));
+            edit.putInt("auth",method).putString("ipsUser",username);
             boolean[] reload=new boolean[3];
             boolean any=false;
             try {
@@ -384,7 +410,11 @@ public class MainActivity extends Activity {
                 for(int i=0;i<3;i++) {
                     String own=value(url[i]),number=value(id[i]);
                     String target=Address.target(base,own,number,i);
-                    boolean changed=!target.equals(get("target"+i));
+                    boolean changed=!target.equals(get("target"+i))||(i==0 && accountChanged);
+                    if(i==0 && !client.isChecked() && method!=1 && !target.isEmpty() &&
+                       (username.isEmpty() || (pass[i].length()==0 && (changed || get("secret0").isEmpty() || clear[i].isChecked())))) {
+                        tabs.check(1); toast("Bitte Benutzername und Passwort für IPSView eintragen."); return;
+                    }
                     any|=!target.isEmpty();
                     int mode=i==0?0:resolution[i].getSelectedItemPosition();
                     String password=pass[i].getText().toString();
@@ -392,7 +422,7 @@ public class MainActivity extends Activity {
                         tabs.check(i+1); toast("Server angeben und Passwortlöschung abwählen."); return;
                     }
                     if(clear[i].isChecked()||changed) edit.remove("secret"+i);
-                    if(!password.isEmpty()) edit.putString("secret"+i,Vault.seal(i+"|"+target,password));
+                    if(!password.isEmpty()) edit.putString("secret"+i,Vault.seal(secretKey(i,target,method,username),password));
                     reload[i]=(i==0 && client.isChecked()!=prefs.getBoolean("clientSettings",false))||changed||!password.isEmpty()||clear[i].isChecked()||mode!=prefs.getInt("mode"+i,0);
                     edit.putString("url"+i,own).putString("id"+i,number).putString("target"+i,target)
                         .putInt("mode"+i,mode).putString("name"+i,selection[i].getText().toString());
@@ -415,6 +445,10 @@ public class MainActivity extends Activity {
         });
     }
     void toast(String message) { Toast.makeText(this,message,Toast.LENGTH_LONG).show(); }
+    static String secretKey(int i,String target,int method,String username) {
+        String key=i+"|"+target;
+        return i==0 && method!=1 ? key+"|"+method+"|"+username : key;
+    }
     class Pane extends FrameLayout {
         final String target;
         final int index;
@@ -497,7 +531,9 @@ public class MainActivity extends Activity {
             String secret=client?"":get("secret"+i);
             if(!secret.isEmpty()) {
                 try {
-                    if(!Login.install(web,i,target,Vault.open(i+"|"+target,secret)))
+                    int method=i==0?prefs.getInt("auth",1):1;
+                    String username=i==0?get("ipsUser"):"";
+                    if(!Login.install(web,i,target,Vault.open(secretKey(i,target,method,username),secret),method,username))
                         toast("Automatische Anmeldung benötigt ein aktuelles Android System WebView.");
                 } catch(Exception e) { toast("Anmeldung fehlgeschlagen. Passwort neu speichern."); }
             }

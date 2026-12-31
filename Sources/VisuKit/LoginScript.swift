@@ -44,6 +44,11 @@ public enum LoginScript {
 
         // Der Parameter kommt erst im Browser dazu. So steht das Passwort weder in
         // der Anfrage noch im Protokoll des Servers.
+        var account = ""
+        if target.ipsAuth != 1 {
+            guard [0, 2].contains(target.ipsAuth), !target.ipsUser.isEmpty else { return nil }
+            account = "query += (query ? '&' : '') + 'Auth=\(target.ipsAuth)&User=' + encodeURIComponent(\(js(target.ipsUser)));"
+        }
         let value = target.kind == .ipsview ? Data(password.utf8).base64EncodedString() : password
         return """
         (function () {
@@ -54,6 +59,7 @@ public enum LoginScript {
           meta.content = 'origin';
           document.documentElement.appendChild(meta);
           var query = location.search.replace(/^\\?/, '');
+          \(account)
           query += (query ? '&' : '') + \(js(parameter)) + '=' + encodeURIComponent(\(js(value)));
           history.replaceState(history.state, '', location.pathname + '?' + query + location.hash);
         })();

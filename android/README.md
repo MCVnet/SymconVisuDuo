@@ -1,10 +1,10 @@
 # SymconVisuDuo für Android-Tablets
 
-[**Version 1.5 herunterladen (APK)**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.5/SymconVisuDuo-Tablet-1.5.apk) · [Zur Mac-Version](../README.md)
+[**Version 1.6 herunterladen (APK)**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.6/SymconVisuDuo-Tablet-1.6.apk) · [Zur Mac-Version](../README.md)
 
 ## Installation
 
-1. Die Datei `SymconVisuDuo-Tablet-1.5.apk` auf das Tablet mit Android 8 oder neuer kopieren und in der Dateien-App öffnen.
+1. Die Datei `SymconVisuDuo-Tablet-1.6.apk` auf das Tablet mit Android 8 oder neuer kopieren und in der Dateien-App öffnen.
 2. Falls Android nachfragt, der Dateien-App die Installation aus dieser Quelle erlauben. Nach der Installation kann die Freigabe wieder ausgeschaltet werden.
 3. SymconVisuDuo starten. Beim Kaltstart erscheint für etwa 1,4 Sekunden das App-Symbol mit dem Copyright.
 
@@ -43,6 +43,8 @@ Android 15 im Tablet-Emulator. Listen aller drei Bereiche, Direktstart der Kache
 
 ## IPSView-Verbindung beim Start
 
-Wenn sich die Authentifizierung beim Neustart auf ViewConnect zurückstellt, aktiviere unter **Einstellungen → IPSView** die Option **Verbindung in IPSView verwalten**. Wähle die Verbindung und die View einmal im WebClient aus. Die App startet ihn dann ohne View-ID und ohne automatische Passwortübergabe. Zum bisherigen Direktstart kannst du den Schalter wieder ausschalten.
+Für den automatischen Start mit MacroDroid ab Android-App 1.6 unter **Einstellungen → IPSView** den Haken bei **Verbindung in IPSView verwalten** entfernen. Die passende Anmeldung wählen, zum Beispiel **RemoteAccess** oder **Benutzername und Kennwort**. View auswählen, dann Benutzername und Passwort eintragen und speichern. Die App verschlüsselt das Passwort mit einem Schlüssel aus dem Android Keystore. Nach einem Wechsel der Adresse, View, Anmeldung oder des Benutzernamens das Passwort erneut eingeben.
+
+Mit gesetztem Haken bleibt die Anmeldung dem WebClient überlassen. Dieser speichert das Passwort nur für die laufende Sitzung. Für einen unbeaufsichtigten Start mit Passwort ist dieser Modus ungeeignet.
 
 SymconVisuDuo verlangt keine eigene Lizenz-E-Mail. Hinweise des IPSView-WebClients bleiben sichtbar.

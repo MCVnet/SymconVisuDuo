@@ -2,3 +2,10 @@
 .DS_Store
 dist/
 dist-debug/
+
+# Xcode und lokale Signaturdateien
+xcuserdata/
+*.xcuserstate
+*.p8
+*.mobileprovision
+*.p12

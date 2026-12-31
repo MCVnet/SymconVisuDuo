@@ -18,7 +18,7 @@ Vom Grundriss in IPSView zur Energieübersicht in den Kacheln wechselst du mit e
 
 ## Android-Tablet ab Android 8
 
-[**APK 1.5 herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.5/SymconVisuDuo-Tablet-1.5.apk) · [Anleitung mit Screenshots](android/README.md)
+[**APK 1.6 herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.6/SymconVisuDuo-Tablet-1.6.apk) · [Anleitung mit Screenshots](android/README.md)
 
 Die App startet im Vollbild. Ab Android-App 1.3 öffnet ein Wisch nach unten knapp unter dem oberen Bildschirmrand die Tabs und Einstellungen.
 
@@ -108,6 +108,6 @@ Das Skript signiert mit einem vorhandenen Apple-Zertifikat, sonst ad hoc. Auf an
 
 ## IPSView-Verbindung beim Start
 
-Wenn sich die Authentifizierung beim Neustart auf ViewConnect zurückstellt, aktiviere unter **Einstellungen → IPSView** die Option **Verbindung in IPSView verwalten**. Wähle die Verbindung und die View einmal im WebClient aus. Die App startet ihn dann ohne View-ID und ohne automatische Passwortübergabe. Zum bisherigen Direktstart kannst du den Schalter wieder ausschalten.
+Ab Android 1.6 und iOS/iPadOS 1.1 Build 4 für automatische Anmeldung **Verbindung in IPSView verwalten** ausschalten. View auswählen, dann die passende Authentifizierung wählen und die Zugangsdaten speichern. Bei einem Wechsel von Benutzer, Anmeldeart, View oder Server das Passwort neu eingeben. Die App verlangt keine eigene Lizenz-E-Mail.
 
-SymconVisuDuo verlangt keine eigene Lizenz-E-Mail. Hinweise des IPSView-WebClients bleiben sichtbar.
+Mit aktiviertem Schalter übernimmt der WebClient die Anmeldung. Sein Passwort gilt nur für die laufende Sitzung.
