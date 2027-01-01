@@ -455,6 +455,53 @@ public class MainActivity extends Activity {
         WebView web;
         int delay=3000;
         final Runnable retry=this::load;
+        private boolean zooming;
+        private float span, centerX, centerY;
+
+        // Intercept the second finger before the WebClient handles the pinch.
+        // FrameLayout maps later single-finger touches through the child transform.
+        @Override public boolean onInterceptTouchEvent(MotionEvent event) {
+            if(event.getActionMasked()==MotionEvent.ACTION_DOWN) zooming=false;
+            if(index==0 && web!=null && web.getVisibility()==VISIBLE && event.getPointerCount()>=2) {
+                zooming=true;
+                span=0;
+                getParent().requestDisallowInterceptTouchEvent(true);
+            }
+            return zooming;
+        }
+        @Override public void requestDisallowInterceptTouchEvent(boolean disallow) {
+            if(index!=0 || !disallow) super.requestDisallowInterceptTouchEvent(disallow);
+        }
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            if(!zooming || web==null) return super.onTouchEvent(event);
+            int action=event.getActionMasked();
+            if(event.getPointerCount()!=2 || action==MotionEvent.ACTION_POINTER_UP) {
+                span=0;
+                return true;
+            }
+            float x=(event.getX(0)+event.getX(1))/2, y=(event.getY(0)+event.getY(1))/2;
+            float distance=(float)Math.hypot(event.getX(0)-event.getX(1),event.getY(0)-event.getY(1));
+            if(span>1 && distance>1) {
+                float old=web.getScaleX(), scale=Math.max(1f,Math.min(5f,old*distance/span));
+                float dx=x-(centerX-web.getTranslationX())*scale/old;
+                float dy=y-(centerY-web.getTranslationY())*scale/old;
+                web.setScaleX(scale); web.setScaleY(scale);
+                web.setTranslationX(Math.max(getWidth()*(1-scale),Math.min(0,dx)));
+                web.setTranslationY(Math.max(getHeight()*(1-scale),Math.min(0,dy)));
+            }
+            span=distance; centerX=x; centerY=y;
+            return true;
+        }
+        @Override protected void onSizeChanged(int w,int h,int oldW,int oldH) {
+            super.onSizeChanged(w,h,oldW,oldH);
+            resetZoom();
+        }
+        void resetZoom() {
+            if(index!=0 || web==null) return;
+            web.setScaleX(1); web.setScaleY(1);
+            web.setTranslationX(0); web.setTranslationY(0);
+            span=0;
+        }
         Pane(int i) {
             super(MainActivity.this);
             index=i;
@@ -472,8 +519,13 @@ public class MainActivity extends Activity {
             int mode=prefs.getInt("mode"+i,0);
             s.setUseWideViewPort(true);
             s.setLoadWithOverviewMode(true);
-            s.setSupportZoom(true);
-            s.setBuiltInZoomControls(true);
+            if(i==0) {
+                web.setBackgroundColor(NAVY);
+                web.setPivotX(0); web.setPivotY(0);
+                Viewport.loadingBackground(web,target);
+            }
+            s.setSupportZoom(i!=0);
+            s.setBuiltInZoomControls(i!=0);
             s.setDisplayZoomControls(false);
             CookieManager.getInstance().setAcceptThirdPartyCookies(web,i==0);
             web.setWebChromeClient(new WebChromeClient());
@@ -547,6 +599,7 @@ public class MainActivity extends Activity {
             }
             while(getChildCount()>1) removeViewAt(1);
             web.setVisibility(VISIBLE);
+            resetZoom();
             web.loadUrl(target);
         }
         void message(String reason,boolean auto) {

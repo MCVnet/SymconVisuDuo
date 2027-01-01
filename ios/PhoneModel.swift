@@ -135,6 +135,29 @@ struct SetupProblem: LocalizedError {
             config.userContentController.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart,
                                                                    forMainFrameOnly: true, in: .defaultClient))
         }
+        if target.kind == .ipsview {
+            inject("""
+            (() => {
+              const style = document.createElement('style');
+              style.textContent = 'html,body{background-color:#0b1829!important}';
+              function attach() {
+                if (!document.documentElement) return;
+                document.documentElement.appendChild(style);
+                observer.disconnect();
+              }
+              const observer = new MutationObserver(attach);
+              observer.observe(document, {childList:true});
+              attach();
+              let ticks = 0;
+              const timer = setInterval(() => {
+                if (document.querySelector('flutter-view,flt-glass-pane,canvas') || ++ticks >= 100) {
+                  clearInterval(timer);
+                  setTimeout(() => style.remove(), 350);
+                }
+              }, 100);
+            })();
+            """)
+        }
         if let widgets = LoginScript.widgetScript(for: target) {
             config.userContentController.addUserScript(WKUserScript(source: widgets, injectionTime: .atDocumentStart,
                                                                    forMainFrameOnly: true, in: .page))
@@ -163,6 +186,15 @@ struct SetupProblem: LocalizedError {
         }
         web = WKWebView(frame: .zero, configuration: config)
         super.init()
+        #if os(iOS)
+        if target.kind == .ipsview {
+            let navy = UIColor(red: 0.045, green: 0.095, blue: 0.16, alpha: 1)
+            web.isOpaque = false
+            web.backgroundColor = navy
+            web.scrollView.backgroundColor = navy
+            web.underPageBackgroundColor = navy
+        }
+        #endif
         web.navigationDelegate = self
         web.uiDelegate = self
         web.allowsBackForwardNavigationGestures = true

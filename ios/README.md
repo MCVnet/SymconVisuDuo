@@ -41,3 +41,9 @@ Die Aufnahmen zeigen die öffentliche Symcon-Demo im iPhone-17-Pro-Simulator. Ti
 Ab Android 1.6 und iOS/iPadOS 1.1 Build 4 für automatische Anmeldung **Verbindung in IPSView verwalten** ausschalten. View auswählen, dann die passende Authentifizierung wählen und die Zugangsdaten speichern. Bei einem Wechsel von Benutzer, Anmeldeart, View oder Server das Passwort neu eingeben. Die App verlangt keine eigene Lizenz-E-Mail.
 
 Mit aktiviertem Schalter übernimmt der WebClient die Anmeldung. Sein Passwort gilt nur für die laufende Sitzung.
+
+## IPSView vergrößern
+
+Beim Laden von IPSView erscheint derselbe dunkelblaue Hintergrund wie beim App-Start.
+
+Zwei Finger auseinanderziehen, um die Ansicht bis auf das Fünffache zu vergrößern. Mit zwei Fingern den Ausschnitt verschieben und durch Zusammenziehen zur Gesamtansicht zurückkehren. Ein Finger bleibt für die Bedienung der Visualisierung frei. Beim Drehen des Geräts wird der Ausschnitt an die neue Größe angepasst.

@@ -8,16 +8,71 @@ import WebKit
 }
 
 #if os(iOS)
+private final class ViewZoom: UIScrollView, UIScrollViewDelegate, UIGestureRecognizerDelegate {
+    let browser: WKWebView
+    private var lastSize = CGSize.zero
+
+    init(_ web: WKWebView) {
+        browser = web
+        super.init(frame: .zero)
+        delegate = self
+        contentInsetAdjustmentBehavior = .never
+        maximumZoomScale = 5
+        bouncesZoom = false
+        panGestureRecognizer.minimumNumberOfTouches = 2
+        pinchGestureRecognizer?.isEnabled = false
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(magnify(_:)))
+        pinch.delegate = self
+        addGestureRecognizer(pinch)
+        browser.scrollView.pinchGestureRecognizer?.isEnabled = false
+        browser.scrollView.panGestureRecognizer.maximumNumberOfTouches = 1
+        addSubview(web)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+    @objc private func magnify(_ pinch: UIPinchGestureRecognizer) {
+        guard pinch.state == .changed else { return }
+        let point = pinch.location(in: self)
+        let old = zoomScale
+        let offset = contentOffset
+        setZoomScale(min(maximumZoomScale, max(1, old * pinch.scale)), animated: false)
+        pinch.scale = 1
+        let delta = zoomScale / old - 1
+        contentOffset = CGPoint(
+            x: max(0, min(contentSize.width - bounds.width, offset.x + point.x * delta)),
+            y: max(0, min(contentSize.height - bounds.height, offset.y + point.y * delta)))
+    }
+
+    required init?(coder: NSCoder) { nil }
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { browser }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.size != lastSize, bounds.width > 0, bounds.height > 0 else { return }
+        lastSize = bounds.size
+        setZoomScale(1, animated: false)
+        browser.transform = .identity
+        browser.frame = CGRect(origin: .zero, size: lastSize)
+        contentSize = lastSize
+        contentOffset = .zero
+    }
+}
+
 struct BrowserSurface: UIViewRepresentable {
+    let zoomable: Bool
     let web: WKWebView
-    func makeUIView(context: Context) -> WKWebView {
+    func makeUIView(context: Context) -> UIView {
         web.scrollView.contentInsetAdjustmentBehavior = .never
+        if zoomable { return ViewZoom(web) }
         return web
     }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }
 #else
 struct BrowserSurface: NSViewRepresentable {
+    let zoomable: Bool
     let web: WKWebView
     func makeNSView(context: Context) -> WKWebView { web }
     func updateNSView(_ nsView: WKWebView, context: Context) {}
@@ -99,7 +154,7 @@ struct PhoneHome: View {
                     let height = area.size.height / scale
                     let fit = model.active == .ipsview && requested == 0
                     let canvasHeight = fit ? min(height, canvas * 0.75) : height
-                    BrowserSurface(web: page.web)
+                    BrowserSurface(zoomable: model.active == .ipsview, web: page.web)
                         .id(ObjectIdentifier(page))
                         .frame(width: canvas, height: canvasHeight)
                         .scaleEffect(scale, anchor: .topLeading)
@@ -116,6 +171,7 @@ struct PhoneHome: View {
                         Button("Einstellungen") { settings = true }
                     }.padding(28).foregroundStyle(.white)
                 } else if page.loading {
+                    if model.active == .ipsview { navy }
                     ProgressView().padding().background(.regularMaterial, in: Circle()).allowsHitTesting(false)
                 }
             }

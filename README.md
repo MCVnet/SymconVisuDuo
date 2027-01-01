@@ -18,7 +18,7 @@ Vom Grundriss in IPSView zur Energieübersicht in den Kacheln wechselst du mit e
 
 ## Android-Tablet ab Android 8
 
-[**APK 1.6 herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.6/SymconVisuDuo-Tablet-1.6.apk) · [Anleitung mit Screenshots](android/README.md)
+[**APK 1.7 herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.7/SymconVisuDuo-Tablet-1.7.apk) · [Anleitung mit Screenshots](android/README.md)
 
 Die App startet im Vollbild. Ab Android-App 1.3 öffnet ein Wisch nach unten knapp unter dem oberen Bildschirmrand die Tabs und Einstellungen.
 

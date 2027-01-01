@@ -1,10 +1,10 @@
 # SymconVisuDuo für Android-Tablets
 
-[**Version 1.6 herunterladen (APK)**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.6/SymconVisuDuo-Tablet-1.6.apk) · [Zur Mac-Version](../README.md)
+[**Version 1.7 herunterladen (APK)**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.7/SymconVisuDuo-Tablet-1.7.apk) · [Zur Mac-Version](../README.md)
 
 ## Installation
 
-1. Die Datei `SymconVisuDuo-Tablet-1.6.apk` auf das Tablet mit Android 8 oder neuer kopieren und in der Dateien-App öffnen.
+1. Die Datei `SymconVisuDuo-Tablet-1.7.apk` auf das Tablet mit Android 8 oder neuer kopieren und in der Dateien-App öffnen.
 2. Falls Android nachfragt, der Dateien-App die Installation aus dieser Quelle erlauben. Nach der Installation kann die Freigabe wieder ausgeschaltet werden.
 3. SymconVisuDuo starten. Beim Kaltstart erscheint für etwa 1,4 Sekunden das App-Symbol mit dem Copyright.
 
@@ -48,3 +48,9 @@ Für den automatischen Start mit MacroDroid ab Android-App 1.6 unter **Einstellu
 Mit gesetztem Haken bleibt die Anmeldung dem WebClient überlassen. Dieser speichert das Passwort nur für die laufende Sitzung. Für einen unbeaufsichtigten Start mit Passwort ist dieser Modus ungeeignet.
 
 SymconVisuDuo verlangt keine eigene Lizenz-E-Mail. Hinweise des IPSView-WebClients bleiben sichtbar.
+
+## IPSView vergrößern
+
+Beim Laden von IPSView erscheint derselbe dunkelblaue Hintergrund wie beim App-Start.
+
+Zwei Finger auseinanderziehen, um die Ansicht bis auf das Fünffache zu vergrößern. Mit zwei Fingern den Ausschnitt verschieben und durch Zusammenziehen zur Gesamtansicht zurückkehren. Ein Finger bleibt für die Bedienung der Visualisierung frei. Beim Drehen des Geräts wird der Ausschnitt an die neue Größe angepasst.

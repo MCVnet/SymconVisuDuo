@@ -34,7 +34,7 @@ if [[ ! -f "$dir/tablet.p12" ]]; then
     openssl rand -hex 32 > "$dir/password"
     keytool -genkeypair -keystore "$dir/tablet.p12" -storepass:file "$dir/password" -alias tablet -keyalg RSA -keysize 3072 -validity 12000 -dname "CN=Matthias Vogel"
 fi
-apk=../dist/SymconVisuDuo-Tablet-1.6.apk
+apk=../dist/SymconVisuDuo-Tablet-1.7.apk
 "$bt/apksigner" sign --ks "$dir/tablet.p12" --ks-pass "file:$dir/password" --out "$apk" "$out/aligned.apk"
 "$bt/apksigner" verify --verbose "$apk"
 "$bt/aapt" dump badging "$apk" | head -n 6 || true

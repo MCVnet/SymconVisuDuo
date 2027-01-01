@@ -13,6 +13,18 @@ final class Viewport {
 
     // Keep the Android surface screen-sized. A UHD WebView scaled after layout
     // can exceed the GPU texture limit on high-density tablets.
+    static void loadingBackground(WebView web,String target) {
+        if(!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return;
+        URI uri=URI.create(target);
+        String script="(()=>{if(window!==top)return;const s=document.createElement('style');"+
+            "s.textContent='html,body{background-color:#0c1729!important}';"+
+            "function apply(){if(!document.documentElement)return;document.documentElement.appendChild(s);o.disconnect()}"+
+            "const o=new MutationObserver(apply);o.observe(document,{childList:true});apply();"+
+            "let n=0;const timer=setInterval(()=>{if(document.querySelector('flutter-view,flt-glass-pane,canvas')||++n>=100){"+
+            "clearInterval(timer);setTimeout(()=>s.remove(),350)}},100)})();";
+        WebViewCompat.addDocumentStartJavaScript(web,script,Collections.singleton(uri.getScheme()+"://"+uri.getRawAuthority()));
+    }
+
     static boolean install(WebView web,String target,int mode) {
         if(!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return false;
         URI uri=URI.create(target);
