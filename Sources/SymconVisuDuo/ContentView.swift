@@ -5,8 +5,31 @@ import WebKit
 struct ContentView: View {
     @Environment(AppModel.self) private var model
 
+    @State private var splash = true
+
     var body: some View {
-        SplitPanes()
+        ZStack {
+            SplitPanes()
+            if splash {
+                GeometryReader { area in
+                    ZStack {
+                        RadialGradient(colors: [Color(red: 0.075, green: 0.184, blue: 0.302),
+                                                Color(red: 0.031, green: 0.078, blue: 0.141)],
+                                       center: UnitPoint(x: 0.5, y: 0.4), startRadius: 0,
+                                       endRadius: max(area.size.width, area.size.height) * 0.65)
+                            .ignoresSafeArea()
+                        Image("Splash").resizable().scaledToFit()
+                            .frame(width: min(320, area.size.width), height: min(346, area.size.height))
+                            .accessibilityLabel("SymconVisuDuo, powered by Bluebird Group, © Matthias Vogel")
+                    }
+                }
+                .transition(.opacity)
+            }
+        }
+            .task {
+                try? await Task.sleep(for: .seconds(1))
+                withAnimation(.easeOut(duration: 0.2)) { splash = false }
+            }
             .toolbar { toolbar }
             .windowToolbarFullScreenVisibility(.onHover)
             .navigationTitle(model.layout.visible.map(\.title).joined(separator: " + "))

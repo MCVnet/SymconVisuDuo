@@ -8,6 +8,8 @@ Du brauchst einen erreichbaren Symcon-Server. Für den IPSView-Tab muss dort der
 
 [Zurück zur Projektübersicht](../README.md)
 
+Ab Version 1.1 Build 8 erscheint beim Start für eine Sekunde der [Startbildschirm der Bluebird Group](../android/docs/Start.png). Währenddessen lädt die gewählte Visualisierung.
+
 ## WebFront im Querformat
 
 ![Eingangsbereich der öffentlichen Symcon-Demo im Querformat](Bilder/Querformat.png)

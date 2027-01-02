@@ -97,14 +97,23 @@ struct PhoneHome: View {
     var body: some View {
         ZStack {
             navy.ignoresSafeArea()
+            page
             if splash {
-                VStack(spacing: 18) {
-                    Image("House").resizable().frame(width: 124, height: 124)
-                        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                    Text("Copyright by Matthias Vogel").foregroundStyle(.white).font(.subheadline)
+                GeometryReader { area in
+                    ZStack {
+                        RadialGradient(colors: [Color(red: 0.075, green: 0.184, blue: 0.302),
+                                                Color(red: 0.031, green: 0.078, blue: 0.141)],
+                                       center: UnitPoint(x: 0.5, y: 0.4), startRadius: 0,
+                                       endRadius: max(area.size.width, area.size.height) * 0.65)
+                            .ignoresSafeArea()
+                        Image("Splash").resizable().scaledToFit()
+                            .frame(width: min(320, area.size.width), height: min(346, area.size.height))
+                            .accessibilityLabel("SymconVisuDuo, powered by Bluebird Group, © Matthias Vogel")
+                    }
                 }
-            } else {
-                page
+                .transition(.opacity)
+            }
+            if !splash {
                 if controls {
                     Color.black.opacity(0.12).ignoresSafeArea().onTapGesture { reveal(false) }
                     VStack { bar; Spacer() }.padding(.horizontal, 8).padding(.top, 4)
@@ -131,12 +140,12 @@ struct PhoneHome: View {
         .task {
             await model.start()
             #if DEBUG && targetEnvironment(simulator)
-            let hold = ProcessInfo.processInfo.arguments.contains("--fresh-ui-test") ? 4.0 : 1.3
+            let hold = ProcessInfo.processInfo.arguments.contains("--fresh-ui-test") ? 4.0 : 1.0
             #else
-            let hold = 1.3
+            let hold = 1.0
             #endif
             try? await Task.sleep(for: .seconds(hold))
-            splash = false
+            withAnimation(.easeOut(duration: 0.2)) { splash = false }
             if model.profile.target(model.active) == nil { settings = true }
             else if !introduced || voiceOver { reveal(true); introduced = true }
         }

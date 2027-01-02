@@ -80,13 +80,27 @@ public class MainActivity extends Activity {
             });
         }
         immersive();
-        LinearLayout splash=column();
-        ImageView icon=new ImageView(this);
-        icon.setImageResource(getApplicationInfo().icon);
-        splash.addView(icon,dp(164),dp(164));
-        splash.addView(label("Copyright by Matthias Vogel",18));
-        root.addView(splash);
-        timer.postDelayed(this::start,1400);
+        start();
+        FrameLayout splash=new FrameLayout(this);
+        GradientDrawable gradient=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{0xff132f4d,0xff081424});
+        gradient.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        gradient.setGradientCenter(.5f,.4f);
+        gradient.setGradientRadius(Math.max(getResources().getDisplayMetrics().widthPixels,
+            getResources().getDisplayMetrics().heightPixels)*.65f);
+        splash.setBackground(gradient);
+        splash.setClickable(true);
+        ImageView mark=new ImageView(this);
+        mark.setImageResource(getResources().getIdentifier("splash","drawable",getPackageName()));
+        mark.setContentDescription("SymconVisuDuo, powered by Bluebird Group, © Matthias Vogel");
+        mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        splash.addView(mark,new FrameLayout.LayoutParams(Math.min(dp(320),getResources().getDisplayMetrics().widthPixels),
+            Math.min(dp(346),getResources().getDisplayMetrics().heightPixels),Gravity.CENTER));
+        root.addView(splash,MATCH_PARENT,MATCH_PARENT);
+        splash.animate().alpha(0).setStartDelay(1000).setDuration(200).withEndAction(()->{
+            root.removeView(splash);
+            if(!isFinishing() && !isDestroyed()) finishStartup();
+        });
     }
     void immersive() {
         if (Build.VERSION.SDK_INT>=30) {
@@ -126,9 +140,11 @@ public class MainActivity extends Activity {
                 return super.performAccessibilityAction(v,action,args);
             }
         });
-        ready=true;
         render();
         menu(false);
+    }
+    void finishStartup() {
+        ready=true;
         if(!prefs.getBoolean("swipeHint",false)) {
             toast("Menü öffnen: knapp unter dem oberen Rand nach unten wischen.");
             prefs.edit().putBoolean("swipeHint",true).remove("handleY").apply();

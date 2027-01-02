@@ -31,6 +31,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$scratch/$config/$name" "$app/Contents/MacOS/$name"
 cp "$here/Resources/AppIcon.icns" "$app/Contents/Resources/"
+cp "$here/Resources/Splash.png" "$app/Contents/Resources/"
 sed "s/__BUILD__/$(date +%Y%m%d%H%M)/" "$here/Info.plist.in" > "$app/Contents/Info.plist"
 
 # Mit eigenem Entwicklerzertifikat signieren, sonst ad hoc (reicht für den eigenen Mac).

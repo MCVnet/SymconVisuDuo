@@ -20,7 +20,7 @@ import XCTest
         continueAfterFailure = false
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "--fresh-ui-test"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Copyright by Matthias Vogel"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["SymconVisuDuo, powered by Bluebird Group, © Matthias Vogel"].waitForExistence(timeout: 6))
         capture("Start")
         let server = app.textFields["192.168.1.10 oder https://…"]
         XCTAssertTrue(server.waitForExistence(timeout: 8))

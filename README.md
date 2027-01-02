@@ -4,6 +4,8 @@ Mit SymconVisuDuo wechselst du zwischen **IPSView**, **Symcon Kacheln** und dem 
 
 [iPhone und iPad](#iphone-und-ipad) · [Android-Tablet](#android-tablet-ab-android-8) · [macOS](#macos)
 
+![Vorschau des Startbildschirms](android/docs/Start.png)
+
 ## iPhone und iPad
 
 **Demnächst im App Store** · Für iPhone und iPad ab iOS bzw. iPadOS 17
@@ -18,7 +20,7 @@ Vom Grundriss in IPSView zur Energieübersicht in den Kacheln wechselst du mit e
 
 ## Android-Tablet ab Android 8
 
-[**APK 1.8 herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.8/SymconVisuDuo-Tablet-1.8.apk) · [Anleitung mit Screenshots](android/README.md)
+[**APK 1.9 herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.9/SymconVisuDuo-Tablet-1.9.apk) · [Anleitung mit Screenshots](android/README.md)
 
 Die App startet im Vollbild. Ab Android-App 1.3 öffnet ein Wisch nach unten knapp unter dem oberen Bildschirmrand die Tabs und Einstellungen.
 
@@ -26,16 +28,16 @@ Die App startet im Vollbild. Ab Android-App 1.3 öffnet ein Wisch nach unten kna
 
 ![SymconVisuDuo mit IPSView und Symcon Kacheln nebeneinander](docs/bilder/geteilt.png)
 
-Version 1.2, für macOS 15 oder neuer. Ein privates Projekt ohne Verbindung zu Symcon oder IPSView. Die App enthält keine Dateien dieser Hersteller, sie zeigt nur die Oberflächen deines eigenen Servers.
+Version 1.3, für macOS 15 oder neuer. Ein privates Projekt ohne Verbindung zu Symcon oder IPSView. Die App enthält keine Dateien dieser Hersteller, sie zeigt nur die Oberflächen deines eigenen Servers.
 
-- **[Download](https://github.com/MCVnet/SymconVisuDuo/releases/tag/v1.2)** (Macs mit Apple-Chip)
+- **[Download](https://github.com/MCVnet/SymconVisuDuo/releases/tag/v1.3)** (Macs mit Apple-Chip)
 - **[Anleitung mit Bildern](docs/Anleitung.md)**
 - Technische Prüfung und Einschränkungen: [docs/Technik.md](docs/Technik.md)
 - Testprotokoll: [docs/Tests.md](docs/Tests.md)
 
 ## Einrichtung
 
-1. `SymconVisuDuo-1.2.dmg` [herunterladen](https://github.com/MCVnet/SymconVisuDuo/releases/tag/v1.2), öffnen und die App auf „Programme“ ziehen. Blockiert macOS den ersten Start: Systemeinstellungen › Datenschutz & Sicherheit › „Dennoch öffnen“. Für Macs mit Intel-Chip die App [selbst bauen](#selbst-bauen) (nicht getestet).
+1. `SymconVisuDuo-1.3.dmg` [herunterladen](https://github.com/MCVnet/SymconVisuDuo/releases/tag/v1.3), öffnen und die App auf „Programme“ ziehen. Für Macs mit Intel-Chip die App [selbst bauen](#selbst-bauen) (nicht getestet).
 2. Fragt macOS nach dem Zugriff auf das **lokale Netzwerk**, erlauben. Sonst findet die App den Server nicht.
 3. **Einstellungen** öffnen (⌘,) und unter **Server** die Adresse eintragen, zum Beispiel `192.168.1.10`. Ohne weitere Angabe gelten `http` und Port 3777.
 4. Bei „Erreichbarkeit“ alle drei Zeilen prüfen.
@@ -87,7 +89,7 @@ Die Command Line Tools genügen (`xcode-select --install`), Xcode ist nicht nöt
 
 ```bash
 ./build.sh             # baut dist/SymconVisuDuo.app
-./build.sh --dmg       # zusätzlich dist/SymconVisuDuo-1.2.dmg erstellen
+./build.sh --dmg       # zusätzlich dist/SymconVisuDuo-1.3.dmg erstellen
 ./build.sh --install   # zusätzlich nach /Applications kopieren
 ./build.sh --test      # Unit-Tests
 swift tools/make_icon.swift   # Icon neu zeichnen
