@@ -9,6 +9,8 @@ import WebKit
 
 #if os(iOS)
 private final class ViewZoom: UIScrollView, UIScrollViewDelegate, UIGestureRecognizerDelegate {
+    // Keep WebKit's viewport and transform fixed during rapid pinch updates.
+    private let canvas = UIView()
     let browser: WKWebView
     private var lastSize = CGSize.zero
 
@@ -26,7 +28,8 @@ private final class ViewZoom: UIScrollView, UIScrollViewDelegate, UIGestureRecog
         addGestureRecognizer(pinch)
         browser.scrollView.pinchGestureRecognizer?.isEnabled = false
         browser.scrollView.panGestureRecognizer.maximumNumberOfTouches = 1
-        addSubview(web)
+        addSubview(canvas)
+        canvas.addSubview(web)
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
@@ -46,15 +49,16 @@ private final class ViewZoom: UIScrollView, UIScrollViewDelegate, UIGestureRecog
     }
 
     required init?(coder: NSCoder) { nil }
-    func viewForZooming(in scrollView: UIScrollView) -> UIView? { browser }
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { canvas }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         guard bounds.size != lastSize, bounds.width > 0, bounds.height > 0 else { return }
         lastSize = bounds.size
         setZoomScale(1, animated: false)
-        browser.transform = .identity
-        browser.frame = CGRect(origin: .zero, size: lastSize)
+        canvas.transform = .identity
+        canvas.frame = CGRect(origin: .zero, size: lastSize)
+        browser.frame = canvas.bounds
         contentSize = lastSize
         contentOffset = .zero
     }

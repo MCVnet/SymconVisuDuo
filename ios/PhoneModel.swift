@@ -211,7 +211,7 @@ struct SetupProblem: LocalizedError {
         retry?.cancel()
         errorText = nil
         loading = true
-        web.load(URLRequest(url: target.url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25))
+        web.load(URLRequest(url: target.url, cachePolicy: target.kind == .ipsview ? .useProtocolCachePolicy : .reloadIgnoringLocalCacheData, timeoutInterval: 25))
     }
 
     private func fail(_ message: String, again: Bool) {

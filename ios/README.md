@@ -47,3 +47,5 @@ Mit aktiviertem Schalter übernimmt der WebClient die Anmeldung. Sein Passwort g
 Beim Laden von IPSView erscheint derselbe dunkelblaue Hintergrund wie beim App-Start.
 
 Zwei Finger auseinanderziehen, um die Ansicht bis auf das Fünffache zu vergrößern. Mit zwei Fingern den Ausschnitt verschieben und durch Zusammenziehen zur Gesamtansicht zurückkehren. Ein Finger bleibt für die Bedienung der Visualisierung frei. Beim Drehen des Geräts wird der Ausschnitt an die neue Größe angepasst.
+
+Ab Version 1.1 Build 7 bleibt die Größe der IPSView-Webansicht beim Zoomen konstant. Die App vergrößert den umgebenden Rahmen und kann beim erneuten Laden zwischengespeicherte Inhalte gemäß den Cache-Regeln des Servers verwenden.
