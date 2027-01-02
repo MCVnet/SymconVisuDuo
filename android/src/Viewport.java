@@ -11,8 +11,6 @@ final class Viewport {
         "QHD · 2560 px breit","UHD · 3840 px breit"};
     static final int[] WIDTH={0,1280,1920,2560,3840};
 
-    // Keep the Android surface screen-sized. A UHD WebView scaled after layout
-    // can exceed the GPU texture limit on high-density tablets.
     static void loadingBackground(WebView web,String target) {
         if(!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return;
         URI uri=URI.create(target);
@@ -22,6 +20,18 @@ final class Viewport {
             "const o=new MutationObserver(apply);o.observe(document,{childList:true});apply();"+
             "let n=0;const timer=setInterval(()=>{if(document.querySelector('flutter-view,flt-glass-pane,canvas')||++n>=100){"+
             "clearInterval(timer);setTimeout(()=>s.remove(),350)}},100)})();";
+        // IPSView names detached widget frames after setting their data URL.
+        // Adjust only the automatic profile fallback of Mitteilungszentrale.
+        script+="(()=>{if(window!==top)return;const p=HTMLIFrameElement.prototype,"+
+            "d=Object.getOwnPropertyDescriptor(p,'name');if(!d?.configurable||!d.set)return;"+
+            "Object.defineProperty(p,'name',{...d,set(value){d.set.call(this,value);"+
+            "if(this.isConnected||!/^webContent[0-9]+$/.test(this.name)||this.hasAttribute('srcdoc'))return;"+
+            "const src=this.getAttribute('src')||'',h=/^data:text[/]html(?:;charset=utf-8)?(;base64)?,/i.exec(src);"+
+            "if(!h)return;try{const data=decodeURIComponent(src.slice(h[0].length));"+
+            "const html=h[1]?new TextDecoder().decode(Uint8Array.from(atob(data),c=>c.charCodeAt(0))):data;"+
+            "if(!html.includes('<title>Mitteilungszentrale</title>')||!html.includes('function colorProfile(appearance)'))return;"+
+            "const fixed=html.replace(\"return window.parent===window?'ipsview':'tile';\",\"return 'ipsview';\");"+
+            "if(fixed!==html)this.src='data:text/html;charset=utf-8,'+encodeURIComponent(fixed)}catch(e){}}})})();";
         WebViewCompat.addDocumentStartJavaScript(web,script,Collections.singleton(uri.getScheme()+"://"+uri.getRawAuthority()));
     }
 

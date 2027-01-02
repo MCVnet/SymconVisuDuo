@@ -18,7 +18,7 @@ Vom Grundriss in IPSView zur Energieübersicht in den Kacheln wechselst du mit e
 
 ## Android-Tablet ab Android 8
 
-[**APK 1.7 herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.7/SymconVisuDuo-Tablet-1.7.apk) · [Anleitung mit Screenshots](android/README.md)
+[**APK 1.8 herunterladen**](https://github.com/MCVnet/SymconVisuDuo/releases/download/android-v1.8/SymconVisuDuo-Tablet-1.8.apk) · [Anleitung mit Screenshots](android/README.md)
 
 Die App startet im Vollbild. Ab Android-App 1.3 öffnet ein Wisch nach unten knapp unter dem oberen Bildschirmrand die Tabs und Einstellungen.
 
@@ -26,16 +26,16 @@ Die App startet im Vollbild. Ab Android-App 1.3 öffnet ein Wisch nach unten kna
 
 ![SymconVisuDuo mit IPSView und Symcon Kacheln nebeneinander](docs/bilder/geteilt.png)
 
-Version 1.1, für macOS 15 oder neuer. Ein privates Projekt ohne Verbindung zu Symcon oder IPSView. Die App enthält keine Dateien dieser Hersteller, sie zeigt nur die Oberflächen deines eigenen Servers.
+Version 1.2, für macOS 15 oder neuer. Ein privates Projekt ohne Verbindung zu Symcon oder IPSView. Die App enthält keine Dateien dieser Hersteller, sie zeigt nur die Oberflächen deines eigenen Servers.
 
-- **[Download](https://github.com/MCVnet/SymconVisuDuo/releases/tag/v1.1)** (Macs mit Apple-Chip)
+- **[Download](https://github.com/MCVnet/SymconVisuDuo/releases/tag/v1.2)** (Macs mit Apple-Chip)
 - **[Anleitung mit Bildern](docs/Anleitung.md)**
 - Technische Prüfung und Einschränkungen: [docs/Technik.md](docs/Technik.md)
 - Testprotokoll: [docs/Tests.md](docs/Tests.md)
 
 ## Einrichtung
 
-1. `SymconVisuDuo-1.1.dmg` [herunterladen](https://github.com/MCVnet/SymconVisuDuo/releases/tag/v1.1), öffnen und die App auf „Programme“ ziehen. Blockiert macOS den ersten Start: Systemeinstellungen › Datenschutz & Sicherheit › „Dennoch öffnen“. Für Macs mit Intel-Chip die App [selbst bauen](#selbst-bauen) (nicht getestet).
+1. `SymconVisuDuo-1.2.dmg` [herunterladen](https://github.com/MCVnet/SymconVisuDuo/releases/tag/v1.2), öffnen und die App auf „Programme“ ziehen. Blockiert macOS den ersten Start: Systemeinstellungen › Datenschutz & Sicherheit › „Dennoch öffnen“. Für Macs mit Intel-Chip die App [selbst bauen](#selbst-bauen) (nicht getestet).
 2. Fragt macOS nach dem Zugriff auf das **lokale Netzwerk**, erlauben. Sonst findet die App den Server nicht.
 3. **Einstellungen** öffnen (⌘,) und unter **Server** die Adresse eintragen, zum Beispiel `192.168.1.10`. Ohne weitere Angabe gelten `http` und Port 3777.
 4. Bei „Erreichbarkeit“ alle drei Zeilen prüfen.
@@ -87,7 +87,7 @@ Die Command Line Tools genügen (`xcode-select --install`), Xcode ist nicht nöt
 
 ```bash
 ./build.sh             # baut dist/SymconVisuDuo.app
-./build.sh --dmg       # zusätzlich dist/SymconVisuDuo-1.1.dmg erstellen
+./build.sh --dmg       # zusätzlich dist/SymconVisuDuo-1.2.dmg erstellen
 ./build.sh --install   # zusätzlich nach /Applications kopieren
 ./build.sh --test      # Unit-Tests
 swift tools/make_icon.swift   # Icon neu zeichnen
@@ -111,3 +111,7 @@ Das Skript signiert mit einem vorhandenen Apple-Zertifikat, sonst ad hoc. Auf an
 Ab Android 1.6 und iOS/iPadOS 1.1 Build 4 für automatische Anmeldung **Verbindung in IPSView verwalten** ausschalten. View auswählen, dann die passende Authentifizierung wählen und die Zugangsdaten speichern. Bei einem Wechsel von Benutzer, Anmeldeart, View oder Server das Passwort neu eingeben. Die App verlangt keine eigene Lizenz-E-Mail.
 
 Mit aktiviertem Schalter übernimmt der WebClient die Anmeldung. Sein Passwort gilt nur für die laufende Sitzung.
+
+## Farbprofil der Mitteilungszentrale
+
+Ab macOS 1.2, Android 1.8 und iOS/iPadOS 1.1 Build 6 verwendet die Mitteilungszentrale im IPSView-Tab bei automatischer Auswahl das IPSView-Profil. Ein ausdrücklich eingestelltes Profil bleibt erhalten.

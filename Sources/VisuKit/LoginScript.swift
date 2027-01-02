@@ -112,7 +112,11 @@ extension LoginScript {
               const data = decodeURIComponent(src.slice(header[0].length));
               const html = header[1] ? new TextDecoder().decode(Uint8Array.from(atob(data), c => c.charCodeAt(0))) : data;
               this.setAttribute('sandbox', 'allow-scripts allow-forms');
-              this.srcdoc = html;
+              // Mitteilungszentrale treats every iframe as Tile Visu. Only
+              // adjust its automatic fallback, after explicit profile checks.
+              this.srcdoc = html.includes('<title>Mitteilungszentrale</title>') && html.includes('function colorProfile(appearance)')
+                ? html.replace("return window.parent===window?'ipsview':'tile';", "return 'ipsview';")
+                : html;
             } catch (_) { /* Ungültige Nutzdaten dem Browser überlassen. */ }
           }});
         })();
